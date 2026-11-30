@@ -14,6 +14,7 @@
   <Folder Name="/src/CilInjection/Strategies/Counter/">
     <Project Path="src/Counter.Provider/Counter.Provider.csproj" />
     <Project Path="src/Counter.Runtime/Counter.Runtime.csproj" />
+    <Project Path="src/InstructionCounterCoreLib/InstructionCounterCoreLib.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CilComplexityAnalyzer.Facade.Tests/CilComplexityAnalyzer.Facade.Tests.csproj" />

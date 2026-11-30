@@ -23,6 +23,11 @@ internal class IlProcessor
             .ToList();
         
         var metadataContext = new MetadataContext(module);
+        
+        foreach (var strategy in strategies)
+        {
+            strategy.InjectType(metadataContext);
+        }
 
         foreach (var method in methods)
         {
@@ -51,11 +56,6 @@ internal class IlProcessor
 
             // Re-optymalizacja skoków długich do krótkich (br -> br.s) po zakończeniu modyfikacji
             method.Body.OptimizeMacros();
-        }
-
-        foreach (var strategy in strategies)
-        {
-            strategy.InjectType(metadataContext);
         }
     }
 }
