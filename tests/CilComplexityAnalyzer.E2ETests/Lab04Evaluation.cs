@@ -17,6 +17,7 @@ using CilComplexityAnalyzer.Contract.SuiteAttributes;
 namespace CilComplexityAnalyzer.E2ETests;
 
 [TestSuite]
+//[DoNotParallelize]
 [Containerized(false)]
 [StudentSolution(typeof(Lab04))]
 public partial class Lab04Evaluation : TestSuite

@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 namespace ASD
 {
 
-    public class Lab03GraphFunctions : System.MarshalByRefObject
+    public class Lab03GraphFunctions// : System.MarshalByRefObject
     {
 
         // Część 1

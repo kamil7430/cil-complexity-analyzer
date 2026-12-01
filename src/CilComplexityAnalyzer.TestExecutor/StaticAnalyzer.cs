@@ -11,7 +11,8 @@ internal static class StaticAnalyzer
     /// </summary>
     private static readonly HashSet<string> NamespaceWhitelist = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Graphs",
+        "ASD",
+        "ASD.Graphs",
         "System.Collections.Generic",
         "System.Linq",
         "System.Text",
@@ -22,6 +23,13 @@ internal static class StaticAnalyzer
     /// </summary>
     private static readonly HashSet<string> TypesWhitelist = new(StringComparer.OrdinalIgnoreCase)
     {
+        "System.Nullable<T>",
+        "System.ValueTuple<T1, T2>",
+        "(T1, T2)",
+        "(T1, T2, T3)",
+        "System.Collections.IEnumerable",
+        "System.Array",
+        "System.Void",
         "System.Object",
         "System.String",
         "System.Int32",

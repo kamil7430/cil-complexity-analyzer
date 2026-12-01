@@ -6,7 +6,7 @@ using System.Text;
 
 namespace ASD
 {
-    public class Lab04 : MarshalByRefObject
+    public class Lab04
     {
         /// <summary>
         /// Etap 1 - Wyznaczenie liczby oraz listy zainfekowanych serwisów po upływie K dni.
@@ -114,6 +114,57 @@ namespace ASD
         /// numberOfInfectedServices: liczba zainfekowanych serwisów,
         /// listOfInfectedServices: tablica zawierająca numery zainfekowanych serwisów w kolejności rosnącej.
         /// </returns>
+        
+        /*
+        public (int numberOfInfectedServices, int[] listOfInfectedServices) Stage3(Graph G, int K, int[] s, int[] serviceTurnoffDay, int[] serviceTurnonDay)
+        {
+            int n = G.VertexCount;
+            var zakazony = new int?[n];
+            Queue<int> queue = new Queue<int>();
+
+            foreach (var v in s)
+            {
+                queue.Enqueue(v);
+                if (serviceTurnoffDay[v] == 1)
+                    zakazony[v] = serviceTurnonDay[v];
+                else
+                    zakazony[v] = 1;
+            }
+
+            while (queue.Count > 0)
+            {
+                var v = queue.Dequeue();
+                int infectedDayV = zakazony[v]!.Value;
+
+                foreach (var neigh in G.OutNeighbors(v))
+                {
+                    int dzienZakazenia = infectedDayV + 1;
+
+                    if (dzienZakazenia >= serviceTurnoffDay[v] && dzienZakazenia <= serviceTurnonDay[v])
+                        dzienZakazenia = serviceTurnonDay[v] + 1;
+
+                    if (dzienZakazenia >= serviceTurnoffDay[neigh] && dzienZakazenia <= serviceTurnonDay[neigh])
+                        dzienZakazenia = serviceTurnonDay[neigh] + 1;
+
+                    if (dzienZakazenia >= serviceTurnoffDay[v] && dzienZakazenia <= serviceTurnonDay[v])
+                        dzienZakazenia = serviceTurnonDay[v] + 1;
+
+                    if (dzienZakazenia <= K && (zakazony[neigh] is null || dzienZakazenia < zakazony[neigh]))
+                    {
+                        zakazony[neigh] = dzienZakazenia;
+                        queue.Enqueue(neigh);
+                    }
+                }
+            }
+
+            List<int> lista_zakazonych = new List<int>();
+            for (int i = 0; i < n; i++)
+                if (zakazony[i] != null)
+                    lista_zakazonych.Add(i);
+
+            return (lista_zakazonych.Count, lista_zakazonych.ToArray());
+        }
+        */
         public (int numberOfInfectedServices, int[] listOfInfectedServices) Stage3(Graph G, int K, int[] s, int[] serviceTurnoffDay, int[] serviceTurnonDay)
         {
             int n = G.VertexCount;
