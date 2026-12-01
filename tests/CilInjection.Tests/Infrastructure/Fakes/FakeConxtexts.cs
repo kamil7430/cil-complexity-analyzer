@@ -9,6 +9,8 @@ public class FakeMetadataContext : IMetadataContext
     public TypeReference ImportType(TypeReference typeReference) => typeReference;
     public FieldReference ImportField(FieldReference fieldReference) => fieldReference;
     public MethodReference ImportMethod(MethodReference methodReference) => methodReference;
+    public TypeDefinition? TryAddTypeToCoreLib(Type templateType, string? targetNamespace = null, string? targetTypeName = null)
+        => throw new NotImplementedException();
 }
 
 public class FakeReadOnlyInstructionContext : IReadOnlyInstructionContext
