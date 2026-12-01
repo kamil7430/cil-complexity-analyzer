@@ -53,22 +53,6 @@ internal static class StaticAnalyzer
             cancellationToken: internalTestSuite.CancellationToken
         );
         internalTestSuite.StudentSolutionSyntaxTree = studentSolutionSyntaxTree;
-
-        Console.WriteLine($"[{internalTestSuite.Name}] Scanning used namespaces.");
-
-        var usings = studentSolutionSyntaxTree.GetRoot()
-            .DescendantNodes()
-            .OfType<UsingDirectiveSyntax>();
-        
-        foreach (var @using in usings)
-        {
-            var @namespace = @using.NamespaceOrType.ToString();
-            
-            if (!NamespaceWhitelist.Contains(@namespace))
-            {
-                throw new TestExecutionException($"{@namespace} namespace is not whitelisted!");
-            }
-        }
         
         return internalTestSuite;
     }
@@ -88,7 +72,7 @@ internal static class StaticAnalyzer
         return internalTestSuite;
     }
 
-    internal static void CheckUsages(CSharpCompilation compilation, SyntaxTree syntaxTree)
+    internal static void CheckUsings(CSharpCompilation compilation, SyntaxTree syntaxTree)
     {
         var errors = new List<string>();
         var semanticModel = compilation.GetSemanticModel(syntaxTree);

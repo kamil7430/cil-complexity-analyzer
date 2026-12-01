@@ -28,7 +28,8 @@ internal static class Compiler
             options: CompilationOptions
         );
         
-        StaticAnalyzer.CheckUsages(compilation, internalTestSuite.StudentSolutionSyntaxTree);
+        Console.WriteLine($"[{internalTestSuite.Name}] Scanning usings in student code.");
+        StaticAnalyzer.CheckUsings(compilation, internalTestSuite.StudentSolutionSyntaxTree);
 
         var compilationResult = compilation.Emit(stream, cancellationToken: internalTestSuite.CancellationToken);
 
