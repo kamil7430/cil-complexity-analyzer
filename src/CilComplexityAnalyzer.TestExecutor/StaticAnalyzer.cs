@@ -11,6 +11,7 @@ internal static class StaticAnalyzer
     /// </summary>
     private static readonly HashSet<string> NamespaceWhitelist = new(StringComparer.OrdinalIgnoreCase)
     {
+        "Graphs",
         "System.Collections.Generic",
         "System.Linq",
         "System.Text",
