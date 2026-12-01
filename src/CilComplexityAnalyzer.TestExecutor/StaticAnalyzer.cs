@@ -22,6 +22,7 @@ internal static class StaticAnalyzer
     /// </summary>
     private static readonly HashSet<string> TypesWhitelist = new(StringComparer.OrdinalIgnoreCase)
     {
+        "System.Void",
         "System.Object",
         "System.String",
         "System.Int32",
@@ -66,8 +67,6 @@ internal static class StaticAnalyzer
             cancellationToken: internalTestSuite.CancellationToken
         );
         internalTestSuite.TestSuiteSyntaxTree = testSuiteSyntaxTree;
-
-        // TODO: actual analysis ;>
         
         return internalTestSuite;
     }
@@ -129,12 +128,12 @@ internal static class StaticAnalyzer
 
         if (errors.Count > 0)
         {
-            var errorMessage = string.Join(Environment.NewLine, errors);
+            var errorMessage = string.Join(Environment.NewLine, errors.Distinct());
             throw new TestExecutionException($"The code analysis failed:\n{errorMessage}");
         }
     }
 
-    private static void CheckSymbol(ISymbol symbol, SyntaxNode node, IAssemblySymbol userAssembly, List<string> errors)
+    internal static void CheckSymbol(ISymbol symbol, SyntaxNode node, IAssemblySymbol userAssembly, List<string> errors)
     {
         if (SymbolEqualityComparer.Default.Equals(symbol.ContainingAssembly, userAssembly))
             return;
@@ -172,13 +171,16 @@ internal static class StaticAnalyzer
         }
 
         var fullTypeName = targetType.ToDisplayString(FullClrNameFormat);
-        if (TypesWhitelist.Contains(fullTypeName))
+        if (TypesWhitelist.Contains(fullTypeName) || NamespaceWhitelist.Contains(fullTypeName))
             return;
 
+        if (targetType.ContainingNamespace?.IsGlobalNamespace ?? false) 
+            return;
+        
         var ns = targetType.ContainingNamespace?.ToDisplayString();
         if (ns != null && NamespaceWhitelist.Contains(ns))
             return;
-
+            
         errors.Add($"Line {GetLine(node)}: Forbidden type or namespace '{fullTypeName}'.");
     }
     
