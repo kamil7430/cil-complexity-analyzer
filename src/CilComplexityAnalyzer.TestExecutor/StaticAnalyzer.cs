@@ -66,8 +66,6 @@ internal static class StaticAnalyzer
             cancellationToken: internalTestSuite.CancellationToken
         );
         internalTestSuite.TestSuiteSyntaxTree = testSuiteSyntaxTree;
-
-        // TODO: actual analysis ;>
         
         return internalTestSuite;
     }
@@ -134,7 +132,7 @@ internal static class StaticAnalyzer
         }
     }
 
-    private static void CheckSymbol(ISymbol symbol, SyntaxNode node, IAssemblySymbol userAssembly, List<string> errors)
+    internal static void CheckSymbol(ISymbol symbol, SyntaxNode node, IAssemblySymbol userAssembly, List<string> errors)
     {
         if (SymbolEqualityComparer.Default.Equals(symbol.ContainingAssembly, userAssembly))
             return;
