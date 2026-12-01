@@ -1,9 +1,7 @@
 ﻿using CilInjection.Core.Abstractions;
+using Mono.Cecil;
 
 namespace CilInjection.Core.Contexts;
-
-using System.Collections.Generic;
-using Mono.Cecil;
 
 internal class MethodInjectionContext : IMethodInjectionContext
 {

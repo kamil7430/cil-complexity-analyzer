@@ -1,6 +1,5 @@
 ﻿namespace CilInjecting.Tests.Assertions;
 
-using System;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;

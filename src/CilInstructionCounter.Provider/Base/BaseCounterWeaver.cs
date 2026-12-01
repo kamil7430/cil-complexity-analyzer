@@ -1,7 +1,7 @@
 ﻿using CilInjection.Core.Abstractions;
 using Mono.Cecil;
 
-namespace Counter.Provider.Base;
+namespace CilInstructionCounter.Provider.Base;
 
 public interface ICounterWeaver : IWeaver
 {

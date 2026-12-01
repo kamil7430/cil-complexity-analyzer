@@ -1,9 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using CilInjection.Core.Abstractions;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
-using CilInjection.Core.Abstractions;
 
-namespace Counter.Provider.InstructionCostCounter;
+namespace CilInstructionCounter.Provider.InstructionCostCounter;
 
 public static class InstructionCostAnalyzer
 {

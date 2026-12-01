@@ -1,8 +1,6 @@
-﻿namespace CilInjection.Core.Utils;
+﻿using Mono.Cecil;
 
-using System;
-using System.IO;
-using Mono.Cecil;
+namespace CilInjection.Core.Utils;
 
 internal static class RuntimeCloner
 {

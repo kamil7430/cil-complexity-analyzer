@@ -3,8 +3,8 @@ using CilInjecting.Tests.Assertions;
 using CilInjecting.Tests.Infrastructure.Loaders;
 using CilInjection.Core;
 using CilInjection.Tests.Infrastructure.Fixtures;
-using Counter.Provider.Base;
-using Counter.Provider.InstructionCounter;
+using CilInstructionCounter.Provider.Base;
+using CilInstructionCounter.Provider.InstructionCounter;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CilInjection.Tests.Integral.Strategies;

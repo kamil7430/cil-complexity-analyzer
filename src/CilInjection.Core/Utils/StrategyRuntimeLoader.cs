@@ -1,7 +1,5 @@
-﻿using CilInjection.Core.Abstractions;
-using System;
-using System.Collections.Generic;
-using System.Runtime.Loader;
+﻿using System.Runtime.Loader;
+using CilInjection.Core.Abstractions;
 
 namespace CilInjection.Core.Utils;
 

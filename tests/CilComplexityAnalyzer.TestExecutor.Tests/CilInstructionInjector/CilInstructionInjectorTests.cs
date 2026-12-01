@@ -1,6 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using CilComplexityAnalyzer.TestExecutor.Tests.CilInstructionInjector.Assertions;
 using CilComplexityAnalyzer.TestExecutor.Tests.CilInstructionInjector.Infrastructure;
-using CilComplexityAnalyzer.TestExecutor.Tests.CilInstructionInjector.Assertions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 
 namespace CilComplexityAnalyzer.TestExecutor.Tests.CilInstructionInjector;

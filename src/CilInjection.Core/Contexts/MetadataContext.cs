@@ -1,10 +1,8 @@
-﻿using CilInjection.Core.Utils;
+﻿using CilInjection.Core.Abstractions;
+using CilInjection.Core.Utils;
+using Mono.Cecil;
 
 namespace CilInjection.Core.Contexts;
-
-using System;
-using Abstractions;
-using Mono.Cecil;
 
 internal class MetadataContext(ModuleDefinition module) : IMetadataContext
 {

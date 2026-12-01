@@ -1,11 +1,8 @@
 ﻿using CilInjection.Core.Abstractions;
-
-namespace CilInjection.Core.Contexts;
-
-using System.Collections.Generic;
-using System.Linq;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+
+namespace CilInjection.Core.Contexts;
 
 internal class MethodTransformationContext : IMethodTransformationContext
 {

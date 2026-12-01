@@ -1,8 +1,8 @@
-﻿namespace CilInjection.Core;
-
-using Extensions;
+﻿using System.Runtime.Loader;
+using CilInjection.Core.Extensions;
 using Mono.Cecil;
-using System.Runtime.Loader;
+
+namespace CilInjection.Core;
 
 public interface IInjectionStrategy
 {

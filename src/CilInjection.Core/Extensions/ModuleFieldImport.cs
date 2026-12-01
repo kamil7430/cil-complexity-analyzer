@@ -1,8 +1,7 @@
-﻿namespace CilInjection.Core.Extensions;
-
-using System;
-using System.Reflection;
+﻿using System.Reflection;
 using Mono.Cecil;
+
+namespace CilInjection.Core.Extensions;
 
 public static class ModuleFieldImportExtensions
 {

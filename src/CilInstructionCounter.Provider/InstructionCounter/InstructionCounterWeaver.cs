@@ -1,8 +1,8 @@
 ﻿using CilInjection.Core.Abstractions;
-using Counter.Provider.Base;
+using CilInstructionCounter.Provider.Base;
 using Mono.Cecil.Cil;
 
-namespace Counter.Provider.InstructionCounter;
+namespace CilInstructionCounter.Provider.InstructionCounter;
 
 public class InstructionCounterWeaver : BaseCounterWeaver
 {

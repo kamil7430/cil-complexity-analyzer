@@ -1,6 +1,6 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ASD.Graphs;
 using CilComplexityAnalyzer.LibCilInjection.Tests.GraphFunctions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CilComplexityAnalyzer.LibCilInjection.Tests;
 

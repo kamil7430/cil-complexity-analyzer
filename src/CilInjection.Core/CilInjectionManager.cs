@@ -1,8 +1,7 @@
-﻿using CilInjection.Core.Utils;
-using System.Runtime.Loader;
+﻿using System.Runtime.Loader;
 using CilInjection.Core.Abstractions;
-using Mono.Cecil;
 using CilInjection.Core.Utils;
+using Mono.Cecil;
 
 namespace CilInjection.Core;
 
@@ -12,12 +11,12 @@ public class CilInjectionManager
     private readonly IlProcessor _processor = new();
     private readonly StrategyRuntimeLoader _runtimeLoader = new();
     
-    public CilInjectionManager(params IEnumerable<IInjectionStrategy> strategies)
+    public CilInjectionManager(params IEnumerable<Abstractions.IInjectionStrategy> strategies)
     {
         AddStrategies(strategies);
     }
     
-    public CilInjectionManager AddStrategy(IInjectionStrategy strategy)
+    public CilInjectionManager AddStrategy(Abstractions.IInjectionStrategy strategy)
     {
         ArgumentNullException.ThrowIfNull(strategy);
         var engineStrategy = strategy.Engine;
@@ -25,7 +24,7 @@ public class CilInjectionManager
         return this;
     }
 
-    public CilInjectionManager AddStrategies(params IEnumerable<IInjectionStrategy> strategies)
+    public CilInjectionManager AddStrategies(params IEnumerable<Abstractions.IInjectionStrategy> strategies)
     {
         ArgumentNullException.ThrowIfNull(strategies);
         foreach (var strategy in strategies)

@@ -1,9 +1,8 @@
-﻿using Mono.Cecil.Cil;
-using CilInjection.Core.Abstractions;
-using Counter.Provider.Base;
+﻿using CilInjection.Core.Abstractions;
 using Mono.Cecil;
+using Mono.Cecil.Cil;
 
-namespace Counter.Provider.InstructionCostCounter;
+namespace CilInstructionCounter.Provider.InstructionCostCounter;
 
 public static class CostInjectionBuilder
 {

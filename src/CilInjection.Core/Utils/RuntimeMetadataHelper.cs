@@ -1,6 +1,6 @@
-﻿namespace CilInjection.Core.Utils;
+﻿using Mono.Cecil;
 
-using Mono.Cecil;
+namespace CilInjection.Core.Utils;
 
 public static class RuntimeMetadataHelper
 {

@@ -3,8 +3,8 @@
 using System;
 using System.IO;
 using Mono.Cecil;
+using TestTargets.Basicil;
 using TestTargets.Basic;
-using CilInjecting.Tests.Infrastructure.Compilers;
 
 /// <summary>
 /// Pomocniczy loader odpowiadający za wczytywanie kodów źródłowych oraz

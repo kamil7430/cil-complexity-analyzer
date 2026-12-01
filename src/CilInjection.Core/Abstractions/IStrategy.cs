@@ -1,10 +1,8 @@
-﻿
+﻿using System.Runtime.Loader;
+using CilInjection.Core.Utils;
 using Mono.Cecil;
 
 namespace CilInjection.Core.Abstractions;
-
-using Utils;
-using System.Runtime.Loader;
 
 /// <summary>
 /// Wewnętrzny interfejs potoku (używany tylko przez silnik biblioteki)

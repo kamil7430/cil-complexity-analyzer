@@ -1,8 +1,7 @@
-﻿namespace CilInjection.Core.Extensions;
-
-using System.IO;
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.Loader;
+
+namespace CilInjection.Core.Extensions;
 
 public static class AssemblyLoadContextFromType
 {

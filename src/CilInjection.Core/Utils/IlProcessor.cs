@@ -1,10 +1,7 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using CilInjection.Core.Abstractions;
-using Mono.Cecil;
-using Mono.Cecil.Cil;
-using Mono.Cecil.Rocks;
+﻿using CilInjection.Core.Abstractions;
 using CilInjection.Core.Contexts;
+using Mono.Cecil;
+using Mono.Cecil.Rocks;
 
 namespace CilInjection.Core.Utils;
 
@@ -13,7 +10,6 @@ internal class IlProcessor
     private readonly ILInjector _ilInjector = new();
     // ToDo
     // private readonly ILTransformer _ilTransformer = new();
-    
 
     public void ProcessMethod(ModuleDefinition module, IReadOnlyList<IEngineStrategy> strategies)
     {

@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Linq;
 using System.Runtime.Loader;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using CilInjecting.Tests.Infrastructure.Compilers;
 using CilInjection.Core.Abstractions;
 using CilInjection.Tests.Infrastructure.Fakes;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CilInjection.Tests.Unit.Core.Base;
 

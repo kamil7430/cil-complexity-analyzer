@@ -1,8 +1,5 @@
 ﻿namespace CilInjection.Core.Utils;
 
-using System;
-using System.IO;
-
 internal static class RuntimeFileReader
 {
     /// <summary>

@@ -1,10 +1,7 @@
-﻿namespace CilInjection.Core.Extensions;
-
-using System;
-using System.Collections.Generic;
-using Mono.Cecil;
+﻿using Mono.Cecil;
 using Mono.Cecil.Cil;
-using CilInjection.Core.Weaver;
+
+namespace CilInjection.Core.Extensions;
 
 public static class ModuleInjectInEveryMethod
 {

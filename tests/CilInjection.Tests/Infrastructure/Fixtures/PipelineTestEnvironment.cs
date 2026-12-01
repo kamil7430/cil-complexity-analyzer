@@ -1,8 +1,8 @@
-﻿using CilInjection.Core.Abstractions;
-using CilInjection.Tests.Infrastructure.Fakes;
-using System.Runtime.Loader;
-using CilInjection.Core;
+﻿using System.Runtime.Loader;
 using CilInjecting.Tests.Infrastructure.Compilers;
+using CilInjection.Core;
+using CilInjection.Core.Abstractions;
+using CilInjection.Tests.Infrastructure.Fakes;
 
 namespace CilInjection.Tests.Infrastructure.Fixtures;
 
@@ -49,7 +49,7 @@ public sealed class ManagerTestEnvironment : IDisposable
     /// <summary>
     /// Tworzy instancję InjectionPipeline ze wskazanymi strategiami.
     /// </summary>
-    public CilInjectionManager CreatePipeline(params IInjectionStrategy[] strategies)
+    public CilInjectionManager CreatePipeline(params Core.Abstractions.IInjectionStrategy[] strategies)
     {
         return new CilInjectionManager(strategies);
     }

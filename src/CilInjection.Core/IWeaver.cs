@@ -1,6 +1,6 @@
-﻿namespace CilInjection.Core;
+﻿using Mono.Cecil;
 
-using Mono.Cecil;
+namespace CilInjection.Core;
 
 public interface IWeaver
 {

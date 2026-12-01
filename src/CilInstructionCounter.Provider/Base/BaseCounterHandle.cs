@@ -1,6 +1,6 @@
 ﻿using CilInjection.Core.Abstractions;
 
-namespace Counter.Provider.Base;
+namespace CilInstructionCounter.Provider.Base;
 
 public interface ICounterHandle : IHandle
 {

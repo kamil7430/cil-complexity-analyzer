@@ -1,8 +1,8 @@
-﻿namespace CilInjection.Core.Weaver;
-
-using Mono.Cecil;
+﻿using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
+
+namespace CilInjection.Core.Extensions;
 
 public static class MethodBodyWeaverEngine
 {

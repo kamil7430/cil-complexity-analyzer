@@ -1,8 +1,8 @@
-﻿namespace CilInjection.Core;
-
-using Mono.Cecil;
+﻿using System.Reflection;
 using System.Runtime.Loader;
-using System.Reflection;
+using Mono.Cecil;
+
+namespace CilInjection.Core;
 
 /// TODO zrobić metodę która zwraca interfejs do obługi wgranych bibliotek
 
