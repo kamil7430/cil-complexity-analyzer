@@ -85,12 +85,27 @@ internal static class StaticAnalyzer
         var semanticModel = compilation.GetSemanticModel(syntaxTree);
         var root = syntaxTree.GetRoot();
 
+        if (root.DescendantTokens().Any(t => t.IsKind(SyntaxKind.AsyncKeyword)))
+        {
+            errors.Add($"Line {GetLine(root)}: 'async' keyword is forbidden.");
+        }
+        
         foreach (var node in root.DescendantNodes())
         {
-            if (node is UnsafeStatementSyntax or PointerTypeSyntax)
+            switch (node)
             {
-                errors.Add($"Line {GetLine(node)}: 'unsafe' code and pointers are forbidden.");
-                continue;
+                case UnsafeStatementSyntax:
+                    errors.Add($"Line {GetLine(node)}: 'unsafe' code is forbidden.");
+                    continue;
+                case PointerTypeSyntax:
+                    errors.Add($"Line {GetLine(node)}: Pointers are forbidden.");
+                    continue;
+                case AwaitExpressionSyntax:
+                case CommonForEachStatementSyntax { AwaitKeyword.RawKind: not 0 }:
+                case UsingStatementSyntax { AwaitKeyword.RawKind: not 0 }:
+                case LocalDeclarationStatementSyntax { AwaitKeyword.RawKind: not 0 }:
+                    errors.Add($"Line {GetLine(node)}: Asynchronous operations are forbidden.");
+                    continue;
             }
 
             var symbol = semanticModel.GetSymbolInfo(node).Symbol;
