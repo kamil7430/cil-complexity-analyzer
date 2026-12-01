@@ -13,11 +13,11 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CilComplexityAnalyzer.ContainerWorker.UnitTests/CilComplexityAnalyzer.ContainerWorker.UnitTests.csproj" />
-    <Project Path="tests/CilComplexityAnalyzer.Facade.Tests/CilComplexityAnalyzer.Facade.Tests.csproj" />
     <Project Path="tests/CilComplexityAnalyzer.LibCilInjection.Tests/CilComplexityAnalyzer.LibCilInjection.Tests.csproj" />
     <Project Path="tests/CilComplexityAnalyzer.TestExecutor.Tests/CilComplexityAnalyzer.TestExecutor.Tests.csproj" />
     <Project Path="tests/CilInjection.Tests/CilInjection.Tests.csproj" />
     <Project Path="tests/CilInjection.TestTargets/CilInjection.TestTargets.csproj" />
     <Project Path="tests/NewTester/NewTester.csproj" />
+    <Project Path="tests\CilComplexityAnalyzer.E2ETests\CilComplexityAnalyzer.E2ETests.csproj" />
   </Folder>
 </Solution>

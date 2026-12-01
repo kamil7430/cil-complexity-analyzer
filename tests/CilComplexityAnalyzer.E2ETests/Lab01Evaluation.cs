@@ -1,7 +1,7 @@
 using CilComplexityAnalyzer.Contract;
 using CilComplexityAnalyzer.Contract.CaseAttributes;
 using CilComplexityAnalyzer.Contract.SuiteAttributes;
-using CilComplexityAnalyzer.Facade.Tests.Submissions;
+using CilComplexityAnalyzer.E2ETests.Submissions;
 
 namespace CilComplexityAnalyzer.Facade.Tests;
 
@@ -56,7 +56,7 @@ public partial class Lab01Evaluation : TestSuite
 
 // generated tests
 /*
-    public async Task CaseN() 
+    public async Task CaseN()
     {
         _executor.BeginExecution();
         var result = await _executor.GetResult(N);

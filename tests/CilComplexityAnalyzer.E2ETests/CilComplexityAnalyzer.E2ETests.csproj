@@ -31,4 +31,10 @@
     <ProjectReference Include="..\..\src\CilComplexityAnalyzer.TestExecutor\CilComplexityAnalyzer.TestExecutor.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="Graphs">
+      <HintPath>..\..\data\libs\Graphs.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>
