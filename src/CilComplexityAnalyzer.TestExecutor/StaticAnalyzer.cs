@@ -71,6 +71,13 @@ internal static class StaticAnalyzer
         
         return internalTestSuite;
     }
+    
+    private static readonly SymbolDisplayFormat FullClrNameFormat = new(
+        globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Omitted,
+        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
+        genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+        miscellaneousOptions: SymbolDisplayMiscellaneousOptions.None
+    );
 
     internal static void CheckUsings(CSharpCompilation compilation, SyntaxTree syntaxTree)
     {
@@ -142,14 +149,14 @@ internal static class StaticAnalyzer
             targetType = namedType.OriginalDefinition;
         }
         
-        var fullMemberName = $"{targetType.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)}.{symbol.Name}";
+        var fullMemberName = $"{targetType.ToDisplayString(FullClrNameFormat)}.{symbol.Name}";
         if (ForbiddenMembers.Contains(fullMemberName))
         {
             errors.Add($"Line {GetLine(node)}: Call '{fullMemberName}' is forbidden.");
             return;
         }
 
-        var fullTypeName = targetType.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
+        var fullTypeName = targetType.ToDisplayString(FullClrNameFormat);
         if (TypesWhitelist.Contains(fullTypeName))
             return;
 

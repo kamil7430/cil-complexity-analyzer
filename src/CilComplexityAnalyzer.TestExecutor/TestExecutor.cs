@@ -37,7 +37,7 @@ public class TestExecutor
         }
 
         // Skip our whole CIL-injecting-magic when the debugger is attached
-        if (Debugger.IsAttached)
+        /*if (Debugger.IsAttached)
         {
             Console.WriteLine($"[{_internalTestSuite.Name}] Debugger is attached. The tests will fail.");
             FillResultsWithFailures("Debugger is attached.");
@@ -48,7 +48,7 @@ public class TestExecutor
                 testCase.Act();
                 testCase.Assert();
             }
-        }
+        }*/
         
         Task.Run(() =>
         {
