@@ -1,109 +1,127 @@
-﻿using System.Diagnostics;
-using System.Reflection;
+﻿using System.Reflection;
+using System.Runtime.Loader;
 using System.Text;
 using System.Text.Json;
+using CilComplexityAnalyzer.Contract;
+using CilComplexityAnalyzer.Contract.CaseAttributes;
+using CilComplexityAnalyzer.Contract.SuiteAttributes;
 
 namespace CilComplexityAnalyzer.ContainerWorker;
 
-public class Program
+public static class Program
 {
     private static TextWriter? _originalStdout;
     private static int _testNo = 0;
     
     internal static void Main(string[] _)
     {
-        // load test suite assembly
-        var assembly = Assembly.LoadFrom(Paths.TestSuiteDllPath);
-        Debug("Loaded assembly");
-        
-        Execute(assembly, WriteResult);
+        try
+        {
+            _originalStdout = Console.Out;
+
+            // load test suite assembly
+            var assembly = Assembly.LoadFrom(Paths.TestSuiteDllPath);
+            Debug("Loaded test suite assembly");
+
+            Execute(assembly, WriteResult);
+        }
+        catch (Exception e)
+        {
+            WriteFailureAndExit($"Internal error: {e.Message}");
+        }
     }
 
     public static void Execute(Assembly assembly, Action<TestResult> writeResult)
     {
-        try
+        // discard any writes
+        _originalStdout = Console.Out;
+        Console.SetOut(TextWriter.Null);
+
+        using (var stream = assembly.GetManifestResourceStream("StudentSolution"))
         {
-            // discard any writes
-            _originalStdout = Console.Out;
-            Console.SetOut(TextWriter.Null);
+            if (stream is null)
+                throw new ContainerWorkerException("Could not find StudentSolution in assembly resources");
 
-            var testCases = FindAllTestCases(assembly);
-            Debug($"Found {testCases.Length} TestCase types.");
-
-            var testCasesSorted = ActivateAndSortTestCases(testCases);
-            Debug("Activated and sorted test cases.");
-
-            // execute tests sequentially and report every output immediately
-            foreach (var testCase in testCasesSorted)
-            {
-                try
-                {
-                    PerformSingleTest(testCase, writeResult);
-                }
-                catch (Exception e)
-                {
-                    writeResult(new TestResult(false, null, $"Unhandled exception: {e.Message}"));
-                }
-            }
+            AssemblyLoadContext.Default.LoadFromStream(stream);
+            Debug("Loaded student solution dll from assembly resources");
         }
-        catch (Exception e)
+
+        var testCases = FindAllTestCases(assembly);
+        Debug($"Found {testCases.Length} TestCase types.");
+
+        var testCasesSorted = ActivateAndSortTestCases(testCases);
+        Debug("Activated and sorted test cases.");
+
+        foreach (var testCase in testCasesSorted)
         {
-            WriteFailureAndExit($"Internal worker exception: {e.Message}");
+            PerformSingleTest(testCase, writeResult);
         }
-        
-        Console.SetOut(_originalStdout!);
+
+        Console.SetOut(_originalStdout);
     }
 
-    private static Type[] FindAllTestCases(Assembly assembly)
+    internal static Type[] FindAllTestCases(Assembly assembly)
     {
-        const string contract = "CilComplexityAnalyzer.Contract";
         var types = assembly.GetTypes();
-        
-        // var testSuiteBase = types.FirstOrDefault(t => t.FullName == $"{contract}.TestSuite");
-        // if (testSuiteBase == null)
-        // {
-        //     WriteFailureAndExit("TestSuite base not found.");
-        // }
-        //
-        // var testCaseBase = types.FirstOrDefault(t => t.FullName == $"{contract}.TestCase");
-        // if (testCaseBase == null)
-        // {
-        //     WriteFailureAndExit("TestCase base not found.");
-        // }
-        
-        var testSuite = types.FirstOrDefault(t => t.CustomAttributes.Any(a => a.AttributeType.FullName == $"{contract}.Attributes.StudentSolutionAttribute"));
-        if (testSuite == null)
-        {
-            WriteFailureAndExit("Concrete TestSuite not found.");
-        }
 
-        var testCases = testSuite!.GetNestedTypes()
-            // .Where(t => t.IsAssignableTo(testCaseBase))
+        var testSuiteCandidates = types.Where(t => t.GetCustomAttribute<TestSuiteAttribute>() is not null).ToArray();
+        if (testSuiteCandidates.Length != 1)
+        {
+            throw new ContainerWorkerException(
+                $"Expected one TestSuite to find. Found {testSuiteCandidates.Length} classes."
+            );
+        }
+        var testSuite = testSuiteCandidates[0];
+
+        var testCases = testSuite.GetNestedTypes()
+            .Where(t => t.GetCustomAttribute<TestCaseAttribute>() is not null)
             .ToArray();
         if (testCases.Length == 0)
         {
-            WriteFailureAndExit("No TestCases found.");
+            throw new ContainerWorkerException("No TestCases found.");
         }
         
         return testCases;
     }
 
-    private static IEnumerable<object> ActivateAndSortTestCases(Type[] testCases)
+    internal static IEnumerable<object> ActivateAndSortTestCases(Type[] testCases)
         => testCases.Select(c => Activator.CreateInstance(c)!)
             .OrderBy(o => o.GetType().GetMethod("TestNumber")!.Invoke(o, null)!);
 
-    private static void PerformSingleTest(object testCase, Action<TestResult> writeResult)
+    internal static void PerformSingleTest(object testCase, Action<TestResult> writeResult)
     {
-        var arrangeMethod = testCase.GetType().GetMethod("Arrange");
-        var actMethod = testCase.GetType().GetMethod("Act");
-        var assertMethod = testCase.GetType().GetMethod("Assert");
+        var arrangeMethod = testCase.GetType().GetMethod("Arrange")
+            ?? throw new ContainerWorkerException("Could not find Arrange method");
+        var actMethod = testCase.GetType().GetMethod("Act")
+            ?? throw new ContainerWorkerException("Could not find Act method");
+        var assertMethod = testCase.GetType().GetMethod("Assert")
+            ?? throw new ContainerWorkerException("Could not find Assert method");
 
-        arrangeMethod!.Invoke(testCase, null);
-        Debug("Invoked Arrange");
-        
-        actMethod!.Invoke(testCase, null);
-        Debug("Invoked Act");
-        
+        try
+        {
+            arrangeMethod.Invoke(testCase, null);
+            Debug("Invoked Arrange");
+        }
+        catch (TargetInvocationException e)
+        {
+            throw new ContainerWorkerException("Exception thrown in Arrange method", e.InnerException);
+        }
+
+        try
+        {
+            actMethod.Invoke(testCase, null);
+            Debug("Invoked Act");
+        }
+        catch (TargetInvocationException e)
+        {
+            writeResult(new TestResult(
+                false, 
+                null, 
+                $"Unhandled exception in student code: {e.InnerException?.Message}"
+            ));
+            return;
+        }
+
         var complexity = -1L;
         // TODO: assert time elapsed
         // if (complexity > ???)
@@ -113,7 +131,7 @@ public class Program
 
         try
         {
-            assertMethod!.Invoke(testCase, null);
+            assertMethod.Invoke(testCase, null);
             Debug("Invoked Assert");
         }
         catch (TargetInvocationException e)
@@ -124,7 +142,7 @@ public class Program
                 return;
             }
 
-            throw;
+            throw new ContainerWorkerException("Exception thrown in Assert method", e.InnerException);
         }
         
         writeResult(new TestResult(true, complexity, null));
@@ -142,10 +160,11 @@ public class Program
     private static void WriteFailureAndExit(string message)
     {
         WriteResult(new TestResult(false, null, message));
+        Debug($"Exiting due to failure: {message}");
         Environment.Exit(1);
     }
 
-    [Conditional("DEBUG")]
+    //[Conditional("DEBUG")]
     private static void Debug(string message)
     {
         _originalStdout?.WriteLine(message);

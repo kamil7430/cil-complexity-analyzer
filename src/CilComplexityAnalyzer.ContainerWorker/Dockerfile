@@ -2,11 +2,17 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src/
 
-COPY ["CilComplexityAnalyzer.ContainerWorker.csproj", "./"]
-RUN dotnet restore "CilComplexityAnalyzer.ContainerWorker.csproj"
+WORKDIR /src/CilComplexityAnalyzer.Contract/
+COPY ./CilComplexityAnalyzer.Contract/ ./
 
-COPY ./ ./
-RUN dotnet publish "CilComplexityAnalyzer.ContainerWorker.csproj" \
+WORKDIR /src/CilComplexityAnalyzer.ContainerWorker/
+COPY ./CilComplexityAnalyzer.ContainerWorker/CilComplexityAnalyzer.ContainerWorker.csproj ./
+
+WORKDIR /src/
+RUN dotnet restore ./CilComplexityAnalyzer.ContainerWorker/CilComplexityAnalyzer.ContainerWorker.csproj
+
+COPY ./CilComplexityAnalyzer.ContainerWorker ./CilComplexityAnalyzer.ContainerWorker
+RUN dotnet publish ./CilComplexityAnalyzer.ContainerWorker/CilComplexityAnalyzer.ContainerWorker.csproj \
     -c Release \
     -o /build/ \
     /p:UseAppHost=false

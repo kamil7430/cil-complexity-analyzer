@@ -1,4 +1,4 @@
-namespace CilComplexityAnalyzer.ContainerWorker;
+namespace CilComplexityAnalyzer.Contract;
 
 public class AssertFailedException : Exception
 {
