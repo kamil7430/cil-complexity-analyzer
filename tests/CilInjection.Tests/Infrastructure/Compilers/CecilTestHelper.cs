@@ -1,6 +1,6 @@
 ﻿using Mono.Cecil;
 
-namespace CilInjection.Core.Tests.Fakes;
+namespace CilInjection.Tests.Infrastructure.Compilers;
 
 public static class CecilTestHelper
 {

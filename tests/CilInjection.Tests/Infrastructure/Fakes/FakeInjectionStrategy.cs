@@ -1,11 +1,7 @@
-﻿using System;
-using System.IO;
-using System.Runtime.Loader;
+﻿using System.Runtime.Loader;
 using CilInjection.Core.Abstractions;
-using CilInjection.Tests.Infrastructure.Fakes;
-using Mono.Cecil;
 
-namespace CilInjection.Tests
+namespace CilInjection.Tests.Infrastructure.Fakes
 {
     /// <summary>
     /// Testowa (fake) strategia z obsługą Runtime, która implementuje jedynie interfejsy i unika 

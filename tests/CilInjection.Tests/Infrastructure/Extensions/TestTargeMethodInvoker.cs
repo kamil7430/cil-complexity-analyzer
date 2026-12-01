@@ -1,6 +1,7 @@
 using System.Runtime.Loader;
-using CilInjecting.Tests.Infrastructure.Extensions;
 using Mono.Cecil;
+
+namespace CilInjection.Tests.Infrastructure.Extensions;
 
 public static class TestTargetExtensions
 {

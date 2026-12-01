@@ -1,7 +1,6 @@
 ﻿using System.Runtime.Loader;
-using CilInjecting.Tests.Infrastructure.Compilers;
 using CilInjection.Core;
-using CilInjection.Core.Abstractions;
+using CilInjection.Tests.Infrastructure.Compilers;
 using CilInjection.Tests.Infrastructure.Fakes;
 
 namespace CilInjection.Tests.Infrastructure.Fixtures;

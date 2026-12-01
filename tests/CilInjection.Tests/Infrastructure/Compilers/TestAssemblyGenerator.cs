@@ -1,14 +1,10 @@
-﻿using Mono.Cecil;
-
-namespace CilInjecting.Tests.Infrastructure.Compilers;
-
-using System;
-using System.IO;
-using System.Linq;
-using System.Reflection;
+﻿using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
+using Mono.Cecil;
+
+namespace CilInjection.Tests.Infrastructure.Compilers;
 
 /// <summary>
 /// Uniwersalny generator zestawów (.dll) na potrzeby testów jednostkowych.

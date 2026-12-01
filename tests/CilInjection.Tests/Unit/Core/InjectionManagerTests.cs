@@ -1,4 +1,4 @@
-﻿using CilInjecting.Tests.Assertions;
+﻿using CilInjection.Tests.Assertions;
 using CilInjection.Tests.Infrastructure.Fixtures;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

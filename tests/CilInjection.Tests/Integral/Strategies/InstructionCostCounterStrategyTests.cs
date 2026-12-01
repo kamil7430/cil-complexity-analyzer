@@ -1,8 +1,8 @@
-﻿using System.Reflection;
-using CilInjecting.Tests.Assertions;
-using CilInjecting.Tests.Infrastructure.Loaders;
-using CilInjection.Core;
+﻿using CilInjection.Core;
+using CilInjection.Tests.Assertions;
+using CilInjection.Tests.Infrastructure.Extensions;
 using CilInjection.Tests.Infrastructure.Fixtures;
+using CilInjection.Tests.Infrastructure.Loaders;
 using CilInstructionCounter.Provider.Base;
 using CilInstructionCounter.Provider.InstructionCounter;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

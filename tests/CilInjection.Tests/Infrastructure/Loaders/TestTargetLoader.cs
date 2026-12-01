@@ -1,10 +1,8 @@
-﻿namespace CilInjecting.Tests.Infrastructure.Loaders;
-
-using System;
-using System.IO;
+﻿using CilInjection.Tests.Infrastructure.Compilers;
 using Mono.Cecil;
-using TestTargets.Basicil;
 using TestTargets.Basic;
+
+namespace CilInjection.Tests.Infrastructure.Loaders;
 
 /// <summary>
 /// Pomocniczy loader odpowiadający za wczytywanie kodów źródłowych oraz

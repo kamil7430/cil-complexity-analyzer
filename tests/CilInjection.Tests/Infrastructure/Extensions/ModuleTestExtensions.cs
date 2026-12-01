@@ -1,9 +1,8 @@
-﻿namespace CilInjecting.Tests.Infrastructure.Extensions;
-
-using System.IO;
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.Loader;
 using Mono.Cecil;
+
+namespace CilInjection.Tests.Infrastructure.Extensions;
 
 public static class ModuleTestExtensions
 {

@@ -1,8 +1,7 @@
-﻿namespace CilInjecting.Tests.Infrastructure.Extensions;
-
-using System;
-using System.Reflection;
+﻿using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace CilInjection.Tests.Infrastructure.Extensions;
 
 public static class AssemblyReflectionExtensions
 {

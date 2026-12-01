@@ -1,6 +1,4 @@
-﻿using System;
-using CilInjection.Core.Abstractions;
-using CilInjection.Tests.Infrastructure.Fakes;
+﻿using CilInjection.Core.Abstractions;
 
 namespace CilInjection.Tests.Infrastructure.Fakes;
 

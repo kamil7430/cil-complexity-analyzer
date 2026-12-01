@@ -1,9 +1,8 @@
-﻿namespace CilInjecting.Tests.Assertions;
-
-using System.Linq;
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.Loader;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace CilInjection.Tests.Assertions;
 
 public static class InjectionPipelineAssertions
 {

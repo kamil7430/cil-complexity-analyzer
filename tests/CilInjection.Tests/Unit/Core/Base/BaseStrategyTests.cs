@@ -1,13 +1,10 @@
-﻿using System;
-using System.Linq;
-using System.Runtime.Loader;
-using CilInjecting.Tests.Infrastructure.Compilers;
+﻿using System.Runtime.Loader;
 using CilInjection.Core.Abstractions;
+using CilInjection.Tests.Infrastructure.Compilers;
 using CilInjection.Tests.Infrastructure.Fakes;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CilInjection.Tests.Unit.Core.Base;
-
 
 // 3. Klasa testowa w MSTest
 [TestClass]
