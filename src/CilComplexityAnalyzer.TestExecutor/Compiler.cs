@@ -20,12 +20,18 @@ internal static class Compiler
             throw new NullReferenceException("Syntax tree is null! Did you run analyzer before compiler?");
 
         using var stream = new MemoryStream();
-        var compilationResult = CSharpCompilation.Create(
+        var compilation = CSharpCompilation.Create(
             assemblyName: "StudentSolution", 
             syntaxTrees: [internalTestSuite.StudentSolutionSyntaxTree],
+            // TODO: add Graphs.dll
             references: Basic.Reference.Assemblies.Net100.References.All,
             options: CompilationOptions
-        ).Emit(stream, cancellationToken: internalTestSuite.CancellationToken);
+        );
+        
+        Console.WriteLine($"[{internalTestSuite.Name}] Scanning usings in student code.");
+        StaticAnalyzer.CheckUsings(compilation, internalTestSuite.StudentSolutionSyntaxTree);
+
+        var compilationResult = compilation.Emit(stream, cancellationToken: internalTestSuite.CancellationToken);
 
         if (!compilationResult.Success)
         {
@@ -53,7 +59,7 @@ internal static class Compiler
         var compilationResult = CSharpCompilation.Create(
             assemblyName: internalTestSuite.Name, 
             syntaxTrees: [internalTestSuite.TestSuiteSyntaxTree],
-            // TODO: do it more sophisticated way
+            // TODO: add Graphs.dll
             references: [
                 ..Basic.Reference.Assemblies.Net100.References.All,
                 MetadataReference.CreateFromImage(internalTestSuite.StudentSolutionAssemblyBytes!),
@@ -61,8 +67,7 @@ internal static class Compiler
             ],
             options: CompilationOptions
         ).Emit(
-            stream, 
-            // TODO: ok? Looks ok
+            stream,
             manifestResources: [
                 new ResourceDescription(
                     "StudentSolution", 
