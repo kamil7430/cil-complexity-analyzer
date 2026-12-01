@@ -7,6 +7,9 @@ namespace CilComplexityAnalyzer.TestExecutor;
 
 internal static class Compiler
 {
+    private static readonly MetadataReference GraphsDllMetadataReference 
+        = MetadataReference.CreateFromFile(Path.Combine(AppContext.BaseDirectory, "Graphs.dll"));
+    
     private static readonly CSharpCompilationOptions CompilationOptions = new(
         outputKind: OutputKind.DynamicallyLinkedLibrary,
         optimizationLevel: OptimizationLevel.Debug
@@ -23,8 +26,10 @@ internal static class Compiler
         var compilation = CSharpCompilation.Create(
             assemblyName: "StudentSolution", 
             syntaxTrees: [internalTestSuite.StudentSolutionSyntaxTree],
-            // TODO: add Graphs.dll
-            references: Basic.Reference.Assemblies.Net100.References.All,
+            references: [
+                ..Basic.Reference.Assemblies.Net100.References.All,
+                GraphsDllMetadataReference,
+            ],
             options: CompilationOptions
         );
         
@@ -59,11 +64,11 @@ internal static class Compiler
         var compilationResult = CSharpCompilation.Create(
             assemblyName: internalTestSuite.Name, 
             syntaxTrees: [internalTestSuite.TestSuiteSyntaxTree],
-            // TODO: add Graphs.dll
             references: [
                 ..Basic.Reference.Assemblies.Net100.References.All,
                 MetadataReference.CreateFromImage(internalTestSuite.StudentSolutionAssemblyBytes!),
                 MetadataReference.CreateFromFile(typeof(TestCase).Assembly.Location),
+                GraphsDllMetadataReference,
             ],
             options: CompilationOptions
         ).Emit(
