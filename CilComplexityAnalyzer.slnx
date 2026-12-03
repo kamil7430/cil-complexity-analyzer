@@ -16,6 +16,7 @@
     <Project Path="tests/CilComplexityAnalyzer.Facade.Tests/CilComplexityAnalyzer.Facade.Tests.csproj" />
     <Project Path="tests/CilComplexityAnalyzer.LibCilInjection.Tests/CilComplexityAnalyzer.LibCilInjection.Tests.csproj" />
     <Project Path="tests/CilComplexityAnalyzer.TestExecutor.Tests/CilComplexityAnalyzer.TestExecutor.Tests.csproj" />
+    <Project Path="tests/CilInjection.Core.Tests/CilInjection.Core.Tests.csproj" />
     <Project Path="tests/CilInjection.Tests/CilInjection.Tests.csproj" />
     <Project Path="tests/CilInjection.TestTargets/CilInjection.TestTargets.csproj" />
     <Project Path="tests/NewTester/NewTester.csproj" />
