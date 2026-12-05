@@ -1,8 +1,8 @@
-﻿namespace InstructionCounterCoreLib;
-
-using CilInjection.Core.Abstractions;
+﻿using CilInjection.Core.Abstractions;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+
+namespace InstructionCounterCoreLib;
 
 public class CoreLibInstructionCounterWeaver : BaseWeaver
 {
