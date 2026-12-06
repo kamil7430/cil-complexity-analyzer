@@ -132,8 +132,13 @@ public class CoreLibRuntimeExecutionTests
         
         _manager.Transform(module);
 
+        //module.Attributes &= ~ModuleAttributes.StrongNameSigned;
+        module.Architecture = TargetArchitecture.I386; // AnyCPU, bez zależności od systemu
         module.Attributes |= ModuleAttributes.ILOnly;
-        module.Attributes &= ~ModuleAttributes.StrongNameSigned;
+        module.Attributes &= ~(ModuleAttributes.StrongNameSigned
+                               | ModuleAttributes.ILLibrary
+                               | ModuleAttributes.Required32Bit
+                               | ModuleAttributes.Preferred32Bit);
 
         module.Write(dllPath);
     }
