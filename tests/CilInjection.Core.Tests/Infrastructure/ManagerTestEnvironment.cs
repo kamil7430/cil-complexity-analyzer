@@ -1,7 +1,8 @@
 ﻿using System.Runtime.Loader;
 using CilInjection.Core;
-using CilInjection.Tests.Infrastructure.Compilers;
-using CilInjection.Tests.Infrastructure.Fakes;
+using CilInjection.Core.Abstractions;
+using CilInjection.Core.Tests.Infrastructure.Compilers;
+using CilInjection.Core.Tests.Infrastructure.Fakes;
 
 namespace CilInjection.Tests.Infrastructure.Fixtures;
 
@@ -40,9 +41,9 @@ public sealed class ManagerTestEnvironment : IDisposable
     /// <summary>
     /// Tworzy atrape strategii opartą o podany typ markerowy.
     /// </summary>
-    public FakeStrategyWithRuntime CreateStrategy(byte[] dllBytes)
+    public IInjectionStrategy CreateStrategy(byte[] dllBytes)
     {
-        return new FakeStrategyWithRuntime(dllBytes, new FakeWeaver());
+        return new FakeStrategyWithRuntime(dllBytes);
     }
 
     /// <summary>

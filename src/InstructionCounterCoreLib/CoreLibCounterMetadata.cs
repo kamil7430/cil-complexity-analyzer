@@ -1,5 +1,4 @@
-﻿using CilInjection.Counter;
-using Mono.Cecil;
+﻿using Mono.Cecil;
 
 namespace InstructionCounterCoreLib;
 
@@ -9,6 +8,8 @@ public static class CoreLibCounterMetadata
     public static string TargetNamespace => typeof(GlobalCounterContainer).Namespace ?? "CilInjection.Counter";
     public static string TargetTypeName => nameof(GlobalCounterContainer);
     public static string FieldName => nameof(GlobalCounterContainer.Counter);
+    public static string GetCounterMethodName => nameof(GlobalCounterContainer.GetCounter);
+    public static string ResetCounterMethodName => nameof(GlobalCounterContainer.ResetCounter);
 
     /// <summary>
     /// Stała referencja do pola GlobalCounterContainer.Counter w System.Private.CoreLib.

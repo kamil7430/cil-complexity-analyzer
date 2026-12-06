@@ -1,4 +1,4 @@
-﻿namespace CilInjection.Counter;
+﻿namespace InstructionCounterCoreLib;
 
 /// <summary>
 /// Centralny kontener pamięci służący do zliczania.
