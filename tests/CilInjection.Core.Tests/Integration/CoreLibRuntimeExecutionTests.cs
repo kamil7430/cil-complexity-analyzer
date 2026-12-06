@@ -19,7 +19,9 @@ public class CoreLibRuntimeExecutionTests
     
     private static CilInjectionManager _manager = null!;
 
+    
     [ClassInitialize]
+    // Tworzy tymczasowy katalog, publikuje projekt CilInjection.RuntimeProbe, instrumentuje System.Private.CoreLib.dll i zapisuje ścieżkę do pliku wykonywalnego.
     public static void ClassInit(TestContext _)
     {
         _sandboxDir = Path.Combine(Path.GetTempPath(), $"CoreLibProbe_{Guid.NewGuid():N}");
@@ -43,6 +45,7 @@ public class CoreLibRuntimeExecutionTests
     }
 
     [ClassCleanup]
+    // Usuwa tymczasowy katalog po zakończeniu testów.
     public static void ClassCleanup()
     {
         try
@@ -54,6 +57,7 @@ public class CoreLibRuntimeExecutionTests
     }
 
     [TestMethod]
+    // Uruchamia aplikację z instrumentowaną wersję CoreLib i sprawdza, czy licznik został zwiększony po wykonaniu pracy.
     public void InstrumentedCoreLib_BootsAndIncrementsCounterAtRuntime()
     {
         var values = RunProbeAndParse(string.Empty);
@@ -67,6 +71,8 @@ public class CoreLibRuntimeExecutionTests
     }
     
     [TestMethod]
+    // Testuje transformację zewnętrznej biblioteki DLL przez ten sam menedżer. Uruchamia aplikację z instrumentowaną
+    // wersją CoreLib i zewnetrzna .dll i sprawdza, czy zwiększa licznik podczas wykonania.
     public void ExternalDll_TransformedBySameManager_IncrementsCoreLibCounterAtRuntime()
     {
         const string sourceCode = """
@@ -103,6 +109,7 @@ public class CoreLibRuntimeExecutionTests
         Assert.IsTrue(delta100 > 0, $"Zewnętrzna .dll powinna podbić licznik w CoreLib (wynik: {delta100}).");
     }
     
+    // Uruchamia proces aplikacji CilInjection.RuntimeProbe z podanymi argumentami i zwraca słownik wartości wyjściowych w formacie klucz=wartość.
     private static Dictionary<string, string> RunProbeAndParse(string arguments)
     {
         var (exitCode, stdout, stderr) = RunProcess(_probeExePath, arguments, throwOnError: false);
@@ -116,6 +123,7 @@ public class CoreLibRuntimeExecutionTests
             .ToDictionary(parts => parts[0], parts => parts[1]);
     }
 
+    // Instrumentuje plik DLL w miejscu, zapisując zmodyfikowaną wersję z powrotem do tego samego pliku.
     private static void InstrumentFileInPlace(string dllPath)
     {
         var originalBytes = File.ReadAllBytes(dllPath);
@@ -129,7 +137,8 @@ public class CoreLibRuntimeExecutionTests
 
         module.Write(dllPath);
     }
-
+    
+    // Uruchamia proces z podanym plikiem wykonywalnym i argumentami, przechwytuje wyjście standardowe i błąd, a następnie zwraca kod wyjścia oraz wyjścia.
     private static (int ExitCode, string StdOut, string StdErr) RunProcess(
         string fileName,
         string arguments,
@@ -162,6 +171,7 @@ public class CoreLibRuntimeExecutionTests
         return (process.ExitCode, stdout, stderr);
     }
     
+    // Loguje wartości w formacie klucz=wartość, wyrównując klucze do lewej i formatując liczby z separatorami tysięcy.
     private void LogValues(IReadOnlyDictionary<string, string> values)
     {
         if (values.Count == 0)

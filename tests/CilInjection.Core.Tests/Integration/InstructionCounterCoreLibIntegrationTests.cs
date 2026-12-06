@@ -28,8 +28,6 @@ public class InstructionCounterCoreLibIntegrationTests
         var strategy = new CoreLibCounterStrategy();
         var manager = new CilInjectionManager(strategy);
 
-        // Ten krok jednocześnie sprawdza, czy Transform + serializacja kilkudziesięciu tysięcy
-        // zmodyfikowanych metod w Mono.Cecil nie rzucają wyjątków (np. przepełnienie krótkich skoków).
         manager.Transform(workingCoreLib);
         _reloadedCoreLib = workingCoreLib.SaveAndReloadAsPureIL();
 
