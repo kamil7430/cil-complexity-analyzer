@@ -10,12 +10,12 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.11" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="Moq" Version="4.21.0" />
         <PackageReference Include="MSTest.TestFramework" Version="3.8.2" />
         <PackageReference Include="MSTest.TestAdapter" Version="3.8.2" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\src\CilComplexityAnalyzer.Facade\CilComplexityAnalyzer.Facade.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
         <ProjectReference Include="..\..\src\CilComplexityAnalyzer.TestExecutor\CilComplexityAnalyzer.TestExecutor.csproj" />
         <ProjectReference Include="..\..\src\CilComplexityAnalyzer.Contract\CilComplexityAnalyzer.Contract.csproj" />
     </ItemGroup>
