@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Przekroj", "Przekroj\Przekroj.csproj", "{9338AE8F-22C0-432F-882E-DD7A0A63C37C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Produkcja", "Produkcja\Produkcja.csproj", "{95FBD62B-73A6-4124-AF68-A5AF246B039A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9338AE8F-22C0-432F-882E-DD7A0A63C37C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9338AE8F-22C0-432F-882E-DD7A0A63C37C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9338AE8F-22C0-432F-882E-DD7A0A63C37C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9338AE8F-22C0-432F-882E-DD7A0A63C37C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95FBD62B-73A6-4124-AF68-A5AF246B039A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95FBD62B-73A6-4124-AF68-A5AF246B039A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95FBD62B-73A6-4124-AF68-A5AF246B039A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95FBD62B-73A6-4124-AF68-A5AF246B039A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

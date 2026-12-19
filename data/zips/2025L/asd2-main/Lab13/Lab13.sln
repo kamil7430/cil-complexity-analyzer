@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lab13", "Lab13\Lab13.csproj", "{E97AA26E-D4BD-4D88-938C-6274BA85210A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LZ77", "LZ77\LZ77.csproj", "{E6A08416-2ED8-48EC-B443-0A26746DF6AA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E97AA26E-D4BD-4D88-938C-6274BA85210A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E97AA26E-D4BD-4D88-938C-6274BA85210A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E97AA26E-D4BD-4D88-938C-6274BA85210A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E97AA26E-D4BD-4D88-938C-6274BA85210A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E6A08416-2ED8-48EC-B443-0A26746DF6AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6A08416-2ED8-48EC-B443-0A26746DF6AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6A08416-2ED8-48EC-B443-0A26746DF6AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6A08416-2ED8-48EC-B443-0A26746DF6AA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

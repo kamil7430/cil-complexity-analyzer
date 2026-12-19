@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DwudzielnoscKruskal", "DwudzielnoscKruskal\DwudzielnoscKruskal.csproj", "{1F00FB6B-962A-45A3-AFC9-C83A07009002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SilneKolorowaniaKrawedzi", "SilneKolorowaniaKrawedzi\SilneKolorowaniaKrawedzi.csproj", "{48718F2F-D625-415E-A25B-062106174102}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1F00FB6B-962A-45A3-AFC9-C83A07009002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F00FB6B-962A-45A3-AFC9-C83A07009002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F00FB6B-962A-45A3-AFC9-C83A07009002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F00FB6B-962A-45A3-AFC9-C83A07009002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48718F2F-D625-415E-A25B-062106174102}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48718F2F-D625-415E-A25B-062106174102}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48718F2F-D625-415E-A25B-062106174102}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48718F2F-D625-415E-A25B-062106174102}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
