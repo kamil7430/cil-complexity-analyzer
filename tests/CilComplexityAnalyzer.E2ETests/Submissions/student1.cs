@@ -1,4 +1,4 @@
-namespace CilComplexityAnalyzer.Facade.Tests.Submissions;
+namespace CilComplexityAnalyzer.E2ETests.Submissions;
 
 public class Student1Solution
 {

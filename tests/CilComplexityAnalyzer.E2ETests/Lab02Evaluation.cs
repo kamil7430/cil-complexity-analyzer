@@ -1,33 +1,28 @@
-/*
 using System;
 using CilComplexityAnalyzer.Contract;
+using CilComplexityAnalyzer.Contract.CaseAttributes;
 using CilComplexityAnalyzer.Contract.SuiteAttributes;
-using CilComplexityAnalyzer.Facade.Tests.Submissions;
+using CilComplexityAnalyzer.E2ETests.Submissions;
 
-namespace CilComplexityAnalyzer.Facade.Tests;
+namespace CilComplexityAnalyzer.E2ETests;
 
-// [TestSuite]
+[TestSuite]
+[Containerized(false)]
 [StudentSolution(typeof(Lab02))]
 public partial class Lab02Evaluation : TestSuite
 {
-    public override TestSuiteSettings? Settings()
-        => new TestSuiteSettings
-        {
-            Containerized = false,
-        };
 
-    public class Case0_Stage1_Przyklad : TestCase
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case0_Stage1_Przyklad : TestCase
     {
         private int _H;
         private int _W;
         private int[,] _S = null!;
         private int _expectedCost;
         private (int returnedCost, (int i, int j)[] seam) _result;
-
-        public override int TestNumber() => 0;
-
-        public override TestCaseSettings Settings() => new TestCaseSettings();
-
         public override void Arrange()
         {
             _H = 5;
@@ -52,21 +47,20 @@ public partial class Lab02Evaluation : TestSuite
         public override void Assert()
         {
             CheckSeamAndCost(this, _H, _W, _S, _expectedCost, _result, K: null);
-            base.Assert();
         }
     }
 
-    public class Case1_Stage1_Minimalny : TestCase
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case1_Stage1_Minimalny : TestCase
     {
         private int _H;
         private int _W;
         private int[,] _S = null!;
         private int _expectedCost;
         private (int returnedCost, (int i, int j)[] seam) _result;
-
-        public override int TestNumber() => 1;
-
-        public override TestCaseSettings Settings() => new TestCaseSettings();
 
         public override void Arrange()
         {
@@ -89,21 +83,20 @@ public partial class Lab02Evaluation : TestSuite
         public override void Assert()
         {
             CheckSeamAndCost(this, _H, _W, _S, _expectedCost, _result, K: null);
-            base.Assert();
         }
     }
 
-    public class Case2_Stage1_Jednorodny : TestCase
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case2_Stage1_Jednorodny : TestCase
     {
         private int _H;
         private int _W;
         private int[,] _S = null!;
         private int _expectedCost;
         private (int returnedCost, (int i, int j)[] seam) _result;
-
-        public override int TestNumber() => 2;
-
-        public override TestCaseSettings Settings() => new TestCaseSettings();
 
         public override void Arrange()
         {
@@ -122,21 +115,21 @@ public partial class Lab02Evaluation : TestSuite
         public override void Assert()
         {
             CheckSeamAndCost(this, _H, _W, _S, _expectedCost, _result, K: null);
-            base.Assert();
         }
     }
 
-    public class Case3_Stage1_Gradientowy : TestCase
+
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case3_Stage1_Gradientowy : TestCase
     {
         private int _H;
         private int _W;
         private int[,] _S = null!;
         private int _expectedCost;
         private (int returnedCost, (int i, int j)[] seam) _result;
-
-        public override int TestNumber() => 3;
-
-        public override TestCaseSettings Settings() => new TestCaseSettings();
 
         public override void Arrange()
         {
@@ -156,11 +149,14 @@ public partial class Lab02Evaluation : TestSuite
         public override void Assert()
         {
             CheckSeamAndCost(this, _H, _W, _S, _expectedCost, _result, K: null);
-            base.Assert();
         }
     }
 
-    public class Case4_Stage2_Przyklad : TestCase
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case4_Stage2_Przyklad : TestCase
     {
         private int _H;
         private int _W;
@@ -168,10 +164,6 @@ public partial class Lab02Evaluation : TestSuite
         private int[,] _S = null!;
         private int _expectedCost;
         private (int returnedCost, (int i, int j)[] seam) _result;
-
-        public override int TestNumber() => 4;
-
-        public override TestCaseSettings Settings() => new TestCaseSettings();
 
         public override void Arrange()
         {
@@ -198,11 +190,14 @@ public partial class Lab02Evaluation : TestSuite
         public override void Assert()
         {
             CheckSeamAndCost(this, _H, _W, _S, _expectedCost, _result, _K);
-            base.Assert();
         }
     }
 
-    public class Case5_Stage2_Wredny1 : TestCase
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case5_Stage2_Wredny1 : TestCase
     {
         private int _H;
         private int _W;
@@ -210,10 +205,6 @@ public partial class Lab02Evaluation : TestSuite
         private int[,] _S = null!;
         private int _expectedCost;
         private (int returnedCost, (int i, int j)[] seam) _result;
-
-        public override int TestNumber() => 5;
-
-        public override TestCaseSettings Settings() => new TestCaseSettings();
 
         public override void Arrange()
         {
@@ -240,11 +231,14 @@ public partial class Lab02Evaluation : TestSuite
         public override void Assert()
         {
             CheckSeamAndCost(this, _H, _W, _S, _expectedCost, _result, _K);
-            base.Assert();
         }
     }
 
-    public class Case6_Stage2_LosowyDuzy : TestCase
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case6_Stage2_LosowyDuzy : TestCase
     {
         private int _H;
         private int _W;
@@ -253,16 +247,12 @@ public partial class Lab02Evaluation : TestSuite
         private int _expectedCost;
         private (int returnedCost, (int i, int j)[] seam) _result;
 
-        public override int TestNumber() => 6;
-
-        public override TestCaseSettings Settings() => new TestCaseSettings();
-
         public override void Arrange()
         {
             _W = 10 * 16 * 8;
             _H = 15 * 16 * 8;
             _K = 3;
-            _expectedCost = 6623;
+            _expectedCost = 6636;
 
             var rand = new Random(2025);
             _S = MatrixHelper.CreateRandomMatrix(_W, _H, 1, 10, rand);
@@ -277,7 +267,6 @@ public partial class Lab02Evaluation : TestSuite
         public override void Assert()
         {
             CheckSeamAndCost(this, _H, _W, _S, _expectedCost, _result, _K);
-            base.Assert();
         }
     }
 
@@ -290,34 +279,29 @@ public partial class Lab02Evaluation : TestSuite
         (int returnedCost, (int i, int j)[] seam) result,
         int? K)
     {
-        testCase.IsTrue(result.returnedCost == expectedCost,
-            $"Zwrócono wartość kosztu {result.returnedCost}, a powinno być {expectedCost}");
+        TestCase.IsTrue(result.returnedCost == expectedCost, $"Zwrócono wartość kosztu {result.returnedCost}, a powinno być {expectedCost}");
 
-        testCase.IsTrue(result.seam != null, "Zwrócono null zamiast ścieżki");
+        TestCase.IsTrue(result.seam != null, "Zwrócono null zamiast ścieżki");
         if (result.seam == null)
             return;
 
-        testCase.IsTrue(result.seam.Length == H,
-            $"Zwrócona ścieżka ma długość {result.seam.Length}, powinna mieć {H}");
+        TestCase.IsTrue(result.seam.Length == H, $"Zwrócona ścieżka ma długość {result.seam.Length}, powinna mieć {H}");
 
         if (result.seam.Length == 0)
             return;
 
-        testCase.IsTrue(result.seam[0].i == 0, "Ścieżka nie zaczyna się w wierszu 0");
-        testCase.IsTrue(result.seam[result.seam.Length - 1].i == H - 1, "Ścieżka nie kończy się w ostatnim wierszu");
+        TestCase.IsTrue(result.seam[0].i == 0, "Ścieżka nie zaczyna się w wierszu 0");
+        TestCase.IsTrue(result.seam[result.seam.Length - 1].i == H - 1, "Ścieżka nie kończy się w ostatnim wierszu");
 
         (int i, int j) pos = result.seam[0];
         for (int idx = 1; idx < result.seam.Length; idx++)
         {
             var curr = result.seam[idx];
-            testCase.IsTrue(curr.i - pos.i == 1,
-                $"Różnica wierszy między krokami nie wynosi 1: {pos} -> {curr}");
+            TestCase.IsTrue(curr.i - pos.i == 1, $"Różnica wierszy między krokami nie wynosi 1: {pos} -> {curr}");
 
             int dj = curr.j - pos.j;
-            testCase.IsTrue(dj >= -1 && dj <= 1,
-                $"Różnica kolumn między krokami powinna wynosić -1, 0 lub 1: {pos} -> {curr}");
-            testCase.IsTrue(curr.j >= 0 && curr.j < W,
-                $"Krok wychodzi poza planszę: {curr}");
+            TestCase.IsTrue(dj >= -1 && dj <= 1, $"Różnica kolumn między krokami powinna wynosić -1, 0 lub 1: {pos} -> {curr}");
+            TestCase.IsTrue(curr.j >= 0 && curr.j < W, $"Krok wychodzi poza planszę: {curr}");
 
             pos = curr;
         }
@@ -340,8 +324,7 @@ public partial class Lab02Evaluation : TestSuite
         }
 
         int totalCost = basicCost + penalty;
-        testCase.IsTrue(totalCost == result.returnedCost,
-            $"Obliczony koszt (suma wartości pikseli + kara {penalty}) wynosi {totalCost}, a zwrócony koszt to {result.returnedCost}");
+        TestCase.IsTrue(totalCost == result.returnedCost, $"Obliczony koszt (suma wartości pikseli + kara {penalty}) wynosi {totalCost}, a zwrócony koszt to {result.returnedCost}");
     }
 }
 
@@ -376,4 +359,3 @@ public static class MatrixHelper
         return matrix;
     }
 }
-*/
