@@ -23,6 +23,7 @@ internal static class StaticAnalyzer
     /// </summary>
     private static readonly HashSet<string> TypesWhitelist = new(StringComparer.OrdinalIgnoreCase)
     {
+        "System.UInt32",
         "System.Func<T1, T2, TResult>",
         "System.Nullable<T>",
         "(T1, T2)",
