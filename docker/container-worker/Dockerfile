@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS worker
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src/CilComplexityAnalyzer.Contract/
 COPY ./src/CilComplexityAnalyzer.Contract/ ./
@@ -15,7 +15,7 @@ RUN dotnet publish ./CilComplexityAnalyzer.ContainerWorker/CilComplexityAnalyzer
     -o /build/ \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS instrumenter
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS instrument
 
 WORKDIR /src/CilInjection.Core/
 COPY ./src/CilInjection.Core/ ./
@@ -35,18 +35,12 @@ RUN dotnet publish ./CilInjection.Cli/CilInjection.Cli.csproj \
     -o /build/ \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled AS prepare
-
-WORKDIR /app/
-
 USER root
 
-RUN --mount=type=bind,from=instrumenter,source=/build/,target=/tmp/instrumenter/ \
-    ["dotnet", "/tmp/instrumenter/CilInjection.Cli.dll", "/usr/share/dotnet/shared/Microsoft.NETCore.App/", "--recursive"]
+RUN dotnet /build/CilInjection.Cli.dll /usr/share/dotnet/shared/Microsoft.NETCore.App/ --recursive
 
-COPY ./libs/asd/Graphs.dll ./
-RUN --mount=type=bind,from=instrumenter,source=/build/,target=/tmp/instrumenter/ \
-    ["dotnet", "/tmp/instrumenter/CilInjection.Cli.dll", "./Graphs.dll"]
+COPY ./libs/asd/Graphs.dll /
+RUN dotnet /build/CilInjection.Cli.dll /Graphs.dll
 
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled AS final
 
@@ -55,13 +49,17 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=true
 
 WORKDIR /usr/share/dotnet/
 
-COPY --from=prepare /usr/share/dotnet/ ./
+COPY --from=instrument /usr/share/dotnet/dotnet ./
+COPY --from=instrument /usr/share/dotnet/LICENSE.txt ./
+COPY --from=instrument /usr/share/dotnet/ThirdPartyNotices.txt ./
+COPY --from=instrument /usr/share/dotnet/host ./host
+COPY --from=instrument /usr/share/dotnet/shared/Microsoft.NETCore.App/ ./shared/Microsoft.NETCore.App/
 
 WORKDIR /app/results/
 
 WORKDIR /app/
 
-COPY --from=prepare /app/ ./
-COPY --from=worker /build/ ./
+COPY --from=build /build/ ./
+COPY --from=instrument /Graphs.dll ./
 
 ENTRYPOINT ["/usr/share/dotnet/dotnet", "CilComplexityAnalyzer.ContainerWorker.dll"]
