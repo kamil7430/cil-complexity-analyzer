@@ -5,16 +5,24 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace CilComplexityAnalyzer.TestExecutor;
 
+/// <summary>
+/// Provides extension methods to compile student solutions and test suites in memory using Roslyn.
+/// </summary>
 internal static class Compiler
 {
     private static readonly MetadataReference GraphsDllMetadataReference 
         = MetadataReference.CreateFromFile(Path.Combine(AppContext.BaseDirectory, "Graphs.dll"));
     
+    // Compile as a debug DLL to preserve symbols/structure for subsequent CIL instrumentation and avoid compiler
+    // optimizations.
     private static readonly CSharpCompilationOptions CompilationOptions = new(
         outputKind: OutputKind.DynamicallyLinkedLibrary,
         optimizationLevel: OptimizationLevel.Debug
     );
     
+    /// <summary>
+    /// Validates imports and compiles the student's syntax tree into an in-memory assembly byte array.
+    /// </summary>
     internal static InternalTestSuite CompileStudentSolution(this InternalTestSuite internalTestSuite)
     {
         Console.WriteLine($"[{internalTestSuite.Name}] Beginning student solution compilation.");
@@ -33,6 +41,7 @@ internal static class Compiler
             options: CompilationOptions
         );
         
+        // Enforce allowed namespaces before emitting the assembly.
         Console.WriteLine($"[{internalTestSuite.Name}] Scanning usings in student code.");
         StaticAnalyzer.CheckUsings(compilation, internalTestSuite.StudentSolutionSyntaxTree);
 
@@ -53,6 +62,10 @@ internal static class Compiler
         return internalTestSuite;
     }
 
+    /// <summary>
+    /// Compiles the test suite against the instrumented student assembly and embeds the student DLL
+    /// as a manifest resource for runtime loading.
+    /// </summary>
     internal static InternalTestSuite CompileTestSuite(this InternalTestSuite internalTestSuite)
     {
         Console.WriteLine($"[{internalTestSuite.Name}] Beginning test suite compilation.");
@@ -73,6 +86,7 @@ internal static class Compiler
             options: CompilationOptions
         ).Emit(
             stream,
+            // Embed the compiled student solution so the ContainerWorker can load it from the test suite assembly.
             manifestResources: [
                 new ResourceDescription(
                     "StudentSolution", 

@@ -8,15 +8,22 @@ using DotNet.Testcontainers.Images;
 
 namespace CilComplexityAnalyzer.TestExecutor;
 
+/// <summary>
+/// Handles execution of compiled test suites either locally in-process or inside an isolated Docker container.
+/// </summary>
 internal static class Executor
 {
     // private const string DockerImageTag = "docker.io/kamil7430/cil-complexity-analyzer-container-worker:main";
     private const string DockerImageTag = "container-worker:latest";
     private static readonly Lazy<IImage> DockerImage = new(() => new DockerImage(DockerImageTag));
     
+    // Extra buffer added to the sum of per-test timeouts to account for container startup and polling overhead.
     private const long AdditionalTimeoutMs = 20_000;
     private static readonly TimeSpan JsonFetchInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>
+    /// Routes test suite execution to local or containerized mode based on <see cref="TestSuiteSettings.Containerized"/>.
+    /// </summary>
     internal static IEnumerable<TestResult> Execute(this InternalTestSuite internalTestSuite)
         => internalTestSuite.TestSuite.Settings().Containerized switch
         {
@@ -24,6 +31,9 @@ internal static class Executor
             _ => ExecuteInContainer(internalTestSuite),
         };
 
+    /// <summary>
+    /// Runs the compiled test suite inside a Docker container and polls for serialized JSON test results.
+    /// </summary>
     private static IEnumerable<TestResult> ExecuteInContainer(InternalTestSuite internalTestSuite)
     {
         Console.WriteLine($"[{internalTestSuite.Name}] Beginning code execution.");
@@ -44,6 +54,7 @@ internal static class Executor
         Console.WriteLine($"[{internalTestSuite.Name}] Global container timeout " +
             $"set to {globalTimeoutMs} ms ({globalTimeout.ToLongTimeString()}).");
 
+        // Poll the container filesystem sequentially for each test case's result JSON file.
         for (int i = 0; i < internalTestSuite.TestCases.Value.Length; i++)
         {
             var timeoutMs = internalTestSuite.TestCases.Value[i].Settings().TimeoutMs;
@@ -54,6 +65,7 @@ internal static class Executor
             byte[]? resultBytes = null;
             while (resultBytes is null || resultBytes.Length <= 0)
             {
+                // If the global timeout expires, fail all remaining tests and stop polling.
                 if (globalTimeout <= DateTime.UtcNow)
                 {
                     Console.WriteLine($"[{internalTestSuite.Name}] Test container timed out!");
@@ -77,6 +89,7 @@ internal static class Executor
                 }
                 catch (AggregateException e)
                 {
+                    // FileNotFoundException is expected while the worker has not yet written the result file.
                     if (e.InnerException is not FileNotFoundException)
                     {
                         throw e.InnerException ?? e;
@@ -90,11 +103,15 @@ internal static class Executor
         }
     }
 
+    /// <summary>
+    /// Loads the test suite assembly into the current process and streams results from <see cref="ContainerWorker.Program.Execute"/>.
+    /// </summary>
     private static IEnumerable<TestResult> ExecuteLocally(InternalTestSuite internalTestSuite)
     {
         var assembly = Assembly.Load(internalTestSuite.TestSuiteAssemblyBytes!);
         var results = new BlockingCollection<TestResult>(internalTestSuite.TestCases.Value.Length);
 
+        // Run worker execution on a background thread so results can be yielded as they arrive.
         Task.Run(() =>
         {
             ContainerWorker.Program.Execute(assembly, results.Add);
