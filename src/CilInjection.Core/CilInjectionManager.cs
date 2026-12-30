@@ -51,9 +51,23 @@ public class CilInjectionManager
     
     public ModuleDefinition Transform(ModuleDefinition module)
     {
+        if (_strategies.Count == 0)
+            return module;
+
         _processor.ProcessMethod(module, _strategies);
+        NormalizeAsPureIl(module);
 
         return module;
+    }
+    
+    private static void NormalizeAsPureIl(ModuleDefinition module)
+    {
+        module.Architecture = TargetArchitecture.I386;
+        module.Attributes |= ModuleAttributes.ILOnly;
+        module.Attributes &= ~(ModuleAttributes.StrongNameSigned
+                               | ModuleAttributes.ILLibrary
+                               | ModuleAttributes.Required32Bit
+                               | ModuleAttributes.Preferred32Bit);
     }
 
     /// <summary>
