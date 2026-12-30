@@ -6,6 +6,7 @@
     <Project Path="src/CilComplexityAnalyzer.TestExecutor/CilComplexityAnalyzer.TestExecutor.csproj" />
     <Project Path="src\CilComplexityAnalyzer.Facade\CilComplexityAnalyzer.Facade.csproj" />
     <Project Path="src/DataAnalyzer/DataAnalyzer.csproj" />
+    <Project Path="src/CilInjection.Cli/CilInjection.Cli.csproj" />
     <Project Path="src/CilInjection.Core/CilInjection.Core.csproj" />
     <Project Path="src/InstructionCounterCoreLib/InstructionCounterCoreLib.csproj" />
     <Project Path="src/CilInstructionCounter.Provider/CilInstructionCounter.Provider.csproj" />
