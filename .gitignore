@@ -3,6 +3,8 @@
 *.suo
 *.userosscache
 *.sln.docstates
+*.DS_Store
+*.tar
 
 **/bin/
 **/obj/

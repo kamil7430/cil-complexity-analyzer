@@ -1,100 +1,126 @@
-﻿using System.Text.Json;
+﻿using System.Collections.Concurrent;
+using System.Reflection;
+using System.Text.Json;
 using CilComplexityAnalyzer.ContainerWorker;
-using CilComplexityAnalyzer.TestExecutor.Contract;
-using CilComplexityAnalyzer.TestExecutor.Contract.Results;
-using CilComplexityAnalyzer.TestExecutor.Contract.Settings;
+using CilComplexityAnalyzer.Contract;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Images;
-using Microsoft.Extensions.Logging;
 
 namespace CilComplexityAnalyzer.TestExecutor;
 
+/// <summary>
+/// Handles execution of compiled test suites either locally in-process or inside an isolated Docker container.
+/// </summary>
 internal static class Executor
 {
-    private const string DockerImageTag = "docker.io/kamil7430/cil-complexity-analyzer-container-worker:main";
-    private static readonly IImage DockerImage = new DockerImage(DockerImageTag);
+    // private const string DockerImageTag = "docker.io/kamil7430/cil-complexity-analyzer-container-worker:main";
+    private const string DockerImageTag = "container-worker:latest";
+    private static readonly Lazy<IImage> DockerImage = new(() => new DockerImage(DockerImageTag));
     
-    internal static void Initialize(ILogger? logger)
-    {
-        logger?.LogInformation("Initializing DockerImage...");
-        _ = DockerImage;
-    }
-    
-    internal static Contract.TestResult[] Execute(this TestSuite testSuite)
-    {
-        testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Beginning code execution.");
-        
-        testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Serializing test suite.");
-        var testDatas = testSuite.TestCases
-            .Select(t => new TestData(testSuite.MethodToInvoke, t.Input, t.Output))
-            .ToArray();
-        var testDatasBytes = JsonSerializer.SerializeToUtf8Bytes(testDatas);
+    // Extra buffer added to the sum of per-test timeouts to account for container startup and polling overhead.
+    private const long AdditionalTimeoutMs = 20_000;
+    private static readonly TimeSpan JsonFetchInterval = TimeSpan.FromSeconds(1);
 
-        testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Building test container.");
-        var container = new ContainerBuilder(DockerImage)
+    /// <summary>
+    /// Routes test suite execution to local or containerized mode based on <see cref="TestSuiteSettings.Containerized"/>.
+    /// </summary>
+    internal static IEnumerable<TestResult> Execute(this InternalTestSuite internalTestSuite)
+        => internalTestSuite.TestSuite.Settings().Containerized switch
+        {
+            false => ExecuteLocally(internalTestSuite),
+            _ => ExecuteInContainer(internalTestSuite),
+        };
+
+    /// <summary>
+    /// Runs the compiled test suite inside a Docker container and polls for serialized JSON test results.
+    /// </summary>
+    private static IEnumerable<TestResult> ExecuteInContainer(InternalTestSuite internalTestSuite)
+    {
+        Console.WriteLine($"[{internalTestSuite.Name}] Beginning code execution.");
+
+        Console.WriteLine($"[{internalTestSuite.Name}] Building test container.");
+        var container = new ContainerBuilder(DockerImage.Value)
             .WithCleanUp(true)
             .WithResourceMapping(
-                resourceContent: testSuite.AssemblyBytes,
-                target: FilePath.Of(Consts.StudentSolutionDllPath)
-            ).WithResourceMapping(
-                resourceContent: testDatasBytes,
-                target: FilePath.Of(Consts.TestDataJsonPath)
+                resourceContent: internalTestSuite.TestSuiteAssemblyBytes,
+                target: FilePath.Of(Paths.TestSuiteDllPath)
             ).Build();
-        
-        testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Starting test container.");
-        container.StartAsync(testSuite.CancellationToken).Wait();
 
-        var globalTimeoutMs = testSuite.TestCases.Sum(t => t.TimeoutMs);
-        var globalTimeout = DateTime.UtcNow + TimeSpan.FromMilliseconds(globalTimeoutMs) + TimeSpan.FromSeconds(20);
-        testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Global container timeout set to " +
-            $"{globalTimeoutMs} ms ({globalTimeout.ToLongTimeString()}).");
-        
-        List<Contract.TestResult> results = [];
-        for (int i = 0; i < testDatas.Length; i++)
+        Console.WriteLine($"[{internalTestSuite.Name}] Starting test container.");
+        container.StartAsync(internalTestSuite.CancellationToken).Wait();
+
+        var globalTimeoutMs = internalTestSuite.TestCases.Value.Sum(t => t.Settings().TimeoutMs) + AdditionalTimeoutMs;
+        var globalTimeout = DateTime.UtcNow + TimeSpan.FromMilliseconds(globalTimeoutMs);
+        Console.WriteLine($"[{internalTestSuite.Name}] Global container timeout " +
+            $"set to {globalTimeoutMs} ms ({globalTimeout.ToLongTimeString()}).");
+
+        // Poll the container filesystem sequentially for each test case's result JSON file.
+        for (int i = 0; i < internalTestSuite.TestCases.Value.Length; i++)
         {
-            var timeoutMs = testSuite.TestCases[i].TimeoutMs;
-            testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Waiting for test {i + 1} to finish " +
-                $"(timeout is {timeoutMs} ms).");
+            var timeoutMs = internalTestSuite.TestCases.Value[i].Settings().TimeoutMs;
+            Console.WriteLine(
+                $"[{internalTestSuite.Name}] Waiting for test {i} to finish (timeout is {timeoutMs} ms)."
+            );
 
             byte[]? resultBytes = null;
-            while (resultBytes is null)
+            while (resultBytes is null || resultBytes.Length <= 0)
             {
+                // If the global timeout expires, fail all remaining tests and stop polling.
                 if (globalTimeout <= DateTime.UtcNow)
                 {
-                    testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Test container timed out!");
-                    results.Add(new Failure("Test container timed out!"));
-                    return results.ToArray();
+                    Console.WriteLine($"[{internalTestSuite.Name}] Test container timed out!");
+                    for (int j = i; j < internalTestSuite.TestCases.Value.Length; j++)
+                    {
+                        yield return new TestResult(false, null, "Test container timed out!");
+                    }
+                    yield break;
                 }
-                
-                Thread.Sleep(TimeSpan.FromSeconds(1));
+
                 try
                 {
-                    resultBytes = container.ReadFileAsync(Consts.ResultsJsonPath(i), testSuite.CancellationToken)
+                    Console.WriteLine($"[{internalTestSuite.Name}] Trying to fetch test {i} results.");
+                    resultBytes = container.ReadFileAsync(Paths.ResultsJsonPath(i), internalTestSuite.CancellationToken)
                         .Result;
+
+                    if (resultBytes.Length <= 0)
+                    {
+                        Thread.Sleep(JsonFetchInterval);
+                    }
                 }
                 catch (AggregateException e)
                 {
+                    // FileNotFoundException is expected while the worker has not yet written the result file.
                     if (e.InnerException is not FileNotFoundException)
                     {
                         throw e.InnerException ?? e;
                     }
+                        
+                    Thread.Sleep(JsonFetchInterval);
                 }
             }
-            var result = JsonSerializer.Deserialize<ContainerWorker.TestResult>(resultBytes)!;
 
-            if (result.Success)
-            {
-                results.Add(new Success(
-                    ComplexityCalculationMethod.CilInstructionCounting, 
-                    result.MeasuredComplexity!.Value
-                ));
-            }
-            else
-            {
-                results.Add(new Failure(result.Message));
-            }
+            yield return JsonSerializer.Deserialize<TestResult>(resultBytes)!;
         }
+    }
 
-        return results.ToArray();
+    /// <summary>
+    /// Loads the test suite assembly into the current process and streams results from <see cref="ContainerWorker.Program.Execute"/>.
+    /// </summary>
+    private static IEnumerable<TestResult> ExecuteLocally(InternalTestSuite internalTestSuite)
+    {
+        var assembly = Assembly.Load(internalTestSuite.TestSuiteAssemblyBytes!);
+        var results = new BlockingCollection<TestResult>(internalTestSuite.TestCases.Value.Length);
+
+        // Run worker execution on a background thread so results can be yielded as they arrive.
+        Task.Run(() =>
+        {
+            ContainerWorker.Program.Execute(assembly, results.Add);
+            results.CompleteAdding();
+        });
+
+        foreach (var result in results.GetConsumingEnumerable(internalTestSuite.CancellationToken))
+        {
+            yield return result;
+        }
     }
 }

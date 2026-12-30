@@ -1,17 +1,35 @@
-﻿using CilComplexityAnalyzer.TestExecutor.Contract;
-using Microsoft.Extensions.Logging;
+﻿using CilInjection.Core;
+using InstructionCounterCoreLib;
 
 namespace CilComplexityAnalyzer.TestExecutor;
 
+/// <summary>
+/// Provides an extension method to instrument the compiled student solution assembly
+/// with CIL instruction-counting logic.
+/// </summary>
 internal static class CilInstructionInjector
 {
-    internal static TestSuite InjectCil(this TestSuite testSuite)
+    /// <summary>
+    /// Transforms the student solution's compiled assembly bytes in-place using
+    /// <see cref="CoreLibCounterStrategy"/> to inject instruction counters.
+    /// </summary>
+    internal static InternalTestSuite InjectCilToStudentSolution(this InternalTestSuite internalTestSuite)
     {
-        testSuite.Logger?.LogInformation($"[{testSuite.NameOrHash}] Beginning CIL instruction injection.");
+        Console.WriteLine($"[{internalTestSuite.Name}] Beginning CIL instruction injection in student solution.");
+
+        if (internalTestSuite.StudentSolutionAssemblyBytes is null)
+        {
+            throw new InvalidOperationException("StudentSolutionAssemblyBytes is null! Ensure Compilation succeeded before injecting CIL.");
+        }
         
-        // TODO: inject CIL
-        // TODO: inject abort mechanism
-        
-        return testSuite;
+        // Inject calls to the modified CoreLib instruction counter into the student's CIL bytecode.
+        var strategy = new CoreLibCounterStrategy();
+        var manager = new CilInjectionManager(strategy);
+
+        manager.Transform(internalTestSuite.StudentSolutionAssemblyBytes);
+
+        Console.WriteLine($"[{internalTestSuite.Name}] CIL instruction injection completed.");
+
+        return internalTestSuite;
     }
 }
