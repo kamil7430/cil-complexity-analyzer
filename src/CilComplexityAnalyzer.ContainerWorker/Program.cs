@@ -8,11 +8,17 @@ using CilComplexityAnalyzer.Contract.SuiteAttributes;
 
 namespace CilComplexityAnalyzer.ContainerWorker;
 
+/// <summary>
+/// Entry point for the container worker responsible for loading and executing student tests
+/// while measuring CIL instruction complexity via an instrumented runtime.
+/// </summary>
 public static class Program
 {
     private static TextWriter? _originalStdout;
     private static int _testNo = 0;
 
+    // Resolve the instruction counter type and its methods from the modified CoreLib using reflection.
+    // Delegates are cached to minimize overhead during test execution.
     private static readonly Type _counterType = 
         typeof(object).Assembly.GetType("InstructionCounterCoreLib.GlobalCounterContainer")
         ?? throw new InvalidOperationException("Could not find GlobalCounterContainer in System.Private.CoreLib.");
@@ -25,7 +31,7 @@ public static class Program
     
     internal static void Main(string[] _)
     {
-        // make sure that Graphs.dll is loaded when is needed
+        // Handle missing assembly resolution by loading the Graphs dependency from the container path.
         AssemblyLoadContext.Default.Resolving +=
             (alc, an) => an.Name == "Graphs" ? alc.LoadFromAssemblyPath("/app/Graphs.dll") : null;
         
@@ -33,7 +39,6 @@ public static class Program
         {
             _originalStdout = Console.Out;
 
-            // load test suite assembly
             var assembly = Assembly.LoadFrom(Paths.TestSuiteDllPath);
             Debug("Loaded test suite assembly");
 
@@ -45,12 +50,16 @@ public static class Program
         }
     }
 
+    /// <summary>
+    /// Orchestrates loading the student solution, discovering tests, and running them in order.
+    /// </summary>
     public static void Execute(Assembly assembly, Action<TestResult> writeResult)
     {
-        // discard any writes
+        // Silence standard output to prevent student code from polluting worker logs.
         _originalStdout = Console.Out;
         Console.SetOut(TextWriter.Null);
 
+        // Extract and load the compiled student solution embedded as a manifest resource inside the test suite.
         using (var stream = assembly.GetManifestResourceStream("StudentSolution"))
         {
             if (stream is null)
@@ -74,6 +83,9 @@ public static class Program
         Console.SetOut(_originalStdout);
     }
 
+    /// <summary>
+    /// Locates the single [TestSuite] class and returns all its nested [TestCase] types.
+    /// </summary>
     internal static Type[] FindAllTestCases(Assembly assembly)
     {
         var types = assembly.GetTypes();
@@ -96,10 +108,16 @@ public static class Program
         return testCases;
     }
 
+    /// <summary>
+    /// Instantiates test case objects and orders them by their TestNumber() return value.
+    /// </summary>
     internal static IEnumerable<object> ActivateAndSortTestCases(Type[] testCases)
         => testCases.Select(c => Activator.CreateInstance(c)!)
             .OrderBy(o => o.GetType().GetMethod("TestNumber")!.Invoke(o, null)!);
 
+    /// <summary>
+    /// Executes the Arrange-Act-Assert lifecycle for a single test, measuring instruction count during Act.
+    /// </summary>
     internal static void PerformSingleTest(object testCase, Action<TestResult> writeResult)
     {
         var arrangeMethod = testCase.GetType().GetMethod("Arrange")
@@ -109,6 +127,7 @@ public static class Program
         var assertMethod = testCase.GetType().GetMethod("Assert")
             ?? throw new ContainerWorkerException("Could not find Assert method");
 
+        // Phase 1: Arrange (setup without counting instructions)
         try
         {
             arrangeMethod.Invoke(testCase, null);
@@ -119,6 +138,7 @@ public static class Program
             throw new ContainerWorkerException("Exception thrown in Arrange method", e.InnerException);
         }
 
+        // Phase 2: Act (execute student code and record instruction complexity)
         long? complexity = null;
         try
         {
@@ -138,6 +158,7 @@ public static class Program
             return;
         }
 
+        // Phase 3: Assert (verify results without counting instructions)
         try
         {
             assertMethod.Invoke(testCase, null);
@@ -157,6 +178,9 @@ public static class Program
         writeResult(new TestResult(true, complexity, null));
     }
     
+    /// <summary>
+    /// Serializes the test result to a sequential JSON file and increments the test counter.
+    /// </summary>
     private static void WriteResult(TestResult result)
     {
         using var file = File.Open(Paths.ResultsJsonPath(_testNo), FileMode.CreateNew);
@@ -166,6 +190,9 @@ public static class Program
         Debug($"Wrote json: {Encoding.UTF8.GetString(json)}");
     }
         
+    /// <summary>
+    /// Records a fatal worker error as a failed test result and terminates the process.
+    /// </summary>
     private static void WriteFailureAndExit(string message)
     {
         WriteResult(new TestResult(false, null, message));
@@ -176,6 +203,7 @@ public static class Program
     //[Conditional("DEBUG")]
     private static void Debug(string message)
     {
+        // Write directly to the saved stdout stream so logs remain visible while Console.Out is suppressed.
         _originalStdout?.WriteLine(message);
     }
 }
