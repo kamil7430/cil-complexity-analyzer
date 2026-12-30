@@ -17,6 +17,7 @@
     <ItemGroup>
       <ProjectReference Include="..\CilComplexityAnalyzer.ContainerWorker\CilComplexityAnalyzer.ContainerWorker.csproj" />
       <ProjectReference Include="..\CilComplexityAnalyzer.Contract\CilComplexityAnalyzer.Contract.csproj" />
+      <ProjectReference Include="..\InstructionCounterCoreLib\InstructionCounterCoreLib.csproj" />
     </ItemGroup>
 
     <ItemGroup>
