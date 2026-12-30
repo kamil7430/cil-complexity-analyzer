@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS worker
 
 WORKDIR /src/CilComplexityAnalyzer.Contract/
 COPY ./src/CilComplexityAnalyzer.Contract/ ./
@@ -35,16 +35,11 @@ RUN dotnet publish ./CilInjection.Cli/CilInjection.Cli.csproj \
     -o /build/ \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled AS final
-
-WORKDIR /app/results/
+FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled AS prepare
 
 WORKDIR /app/
 
 USER root
-
-ENV DOTNET_NOLOGO=true
-ENV DOTNET_CLI_TELEMETRY_OPTOUT=true
 
 RUN --mount=type=bind,from=instrumenter,source=/build/,target=/tmp/instrumenter/ \
     ["dotnet", "/tmp/instrumenter/CilInjection.Cli.dll", "/usr/share/dotnet/shared/Microsoft.NETCore.App/", "--recursive"]
@@ -53,8 +48,20 @@ COPY ./libs/asd/Graphs.dll ./
 RUN --mount=type=bind,from=instrumenter,source=/build/,target=/tmp/instrumenter/ \
     ["dotnet", "/tmp/instrumenter/CilInjection.Cli.dll", "./Graphs.dll"]
 
-COPY --from=build /build/ ./
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled AS final
 
-USER app
+ENV DOTNET_NOLOGO=true
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=true
 
-ENTRYPOINT ["dotnet", "CilComplexityAnalyzer.ContainerWorker.dll"]
+WORKDIR /usr/share/dotnet/
+
+COPY --from=prepare /usr/share/dotnet/ ./
+
+WORKDIR /app/results/
+
+WORKDIR /app/
+
+COPY --from=prepare /app/ ./
+COPY --from=worker /build/ ./
+
+ENTRYPOINT ["/usr/share/dotnet/dotnet", "CilComplexityAnalyzer.ContainerWorker.dll"]
