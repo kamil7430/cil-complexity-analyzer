@@ -41,7 +41,7 @@ public class TestExecutor
         {
             Console.WriteLine($"[{_internalTestSuite.Name}] Debugger is attached. The tests will fail.");
             FillResultsWithFailures("Debugger is attached.");
-
+        
             foreach (var testCase in _internalTestSuite.TestCases.Value)
             {
                 testCase.Arrange();

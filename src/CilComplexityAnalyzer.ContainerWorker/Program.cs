@@ -25,6 +25,10 @@ public static class Program
     
     internal static void Main(string[] _)
     {
+        // make sure that Graphs.dll is loaded when is needed
+        AssemblyLoadContext.Default.Resolving +=
+            (alc, an) => an.Name == "Graphs" ? alc.LoadFromAssemblyPath("/app/Graphs.dll") : null;
+        
         try
         {
             _originalStdout = Console.Out;
