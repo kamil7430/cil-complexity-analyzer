@@ -37,6 +37,10 @@ RUN dotnet publish ./CilInjection.Cli/CilInjection.Cli.csproj \
 
 FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled AS final
 
+WORKDIR /app/results/
+
+WORKDIR /app/
+
 USER root
 
 ENV DOTNET_NOLOGO=true
@@ -44,10 +48,6 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=true
 
 RUN --mount=type=bind,from=instrumenter,source=/build/,target=/tmp/instrumenter/ \
     ["dotnet", "/tmp/instrumenter/CilInjection.Cli.dll", "/usr/share/dotnet/shared/Microsoft.NETCore.App/", "--recursive"]
-
-WORKDIR /app/results/
-
-WORKDIR /app/
 
 COPY ./libs/asd/Graphs.dll ./
 RUN --mount=type=bind,from=instrumenter,source=/build/,target=/tmp/instrumenter/ \

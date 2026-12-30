@@ -9,7 +9,7 @@ using CilComplexityAnalyzer.Contract.SuiteAttributes;
 namespace CilComplexityAnalyzer.E2ETests;
 
 [TestSuite]
-[Containerized(false)]
+[Containerized(true)]
 [StudentSolution(typeof(Lab08))]
 public partial class Lab08Evaluation : TestSuite
 {

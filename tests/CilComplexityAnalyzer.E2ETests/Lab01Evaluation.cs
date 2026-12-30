@@ -3,7 +3,7 @@ using CilComplexityAnalyzer.Contract.CaseAttributes;
 using CilComplexityAnalyzer.Contract.SuiteAttributes;
 using CilComplexityAnalyzer.E2ETests.Submissions;
 
-namespace CilComplexityAnalyzer.Facade.Tests;
+namespace CilComplexityAnalyzer.E2ETests;
 
 [TestSuite]
 [Containerized(true)]

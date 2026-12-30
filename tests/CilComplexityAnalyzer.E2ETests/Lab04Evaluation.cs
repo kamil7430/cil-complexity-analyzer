@@ -1,13 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Text;
-using ASD;
-using System.Collections.Generic;
-using ASD.Graphs;
-
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using ASD;
 using ASD.Graphs;
 using CilComplexityAnalyzer.Contract;
@@ -17,8 +9,7 @@ using CilComplexityAnalyzer.Contract.SuiteAttributes;
 namespace CilComplexityAnalyzer.E2ETests;
 
 [TestSuite]
-//[DoNotParallelize]
-[Containerized(false)]
+[Containerized(true)]
 [StudentSolution(typeof(Lab04))]
 public partial class Lab04Evaluation : TestSuite
 {

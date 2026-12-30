@@ -7,7 +7,7 @@ using CilComplexityAnalyzer.E2ETests.Submissions;
 namespace CilComplexityAnalyzer.E2ETests;
 
 [TestSuite]
-[Containerized(false)]
+[Containerized(true)]
 [StudentSolution(typeof(Lab02))]
 public partial class Lab02Evaluation : TestSuite
 {

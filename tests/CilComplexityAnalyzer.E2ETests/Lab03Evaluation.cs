@@ -1,5 +1,4 @@
-﻿using System;
-using ASD;
+﻿using ASD;
 using ASD.Graphs;
 using ASD.Graphs.Testing;
 using CilComplexityAnalyzer.Contract;
@@ -9,7 +8,7 @@ using CilComplexityAnalyzer.Contract.SuiteAttributes;
 namespace CilComplexityAnalyzer.E2ETests;
 
 [TestSuite]
-[Containerized(false)]
+[Containerized(true)]
 [StudentSolution(typeof(Lab03GraphFunctions))]
 public partial class Lab03Evaluation : TestSuite
 {
