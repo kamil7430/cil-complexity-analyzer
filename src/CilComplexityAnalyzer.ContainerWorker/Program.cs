@@ -12,6 +12,16 @@ public static class Program
 {
     private static TextWriter? _originalStdout;
     private static int _testNo = 0;
+
+    private static readonly Type _counterType = 
+        typeof(object).Assembly.GetType("InstructionCounterCoreLib.GlobalCounterContainer")
+        ?? throw new InvalidOperationException("Could not find GlobalCounterContainer in System.Private.CoreLib.");
+    private static readonly Func<long> _getCounterMethod = 
+        _counterType.GetMethod("GetCounter")?.CreateDelegate<Func<long>>()
+        ?? throw new InvalidOperationException("Could not find GetCounter method.");
+    private static readonly Action _resetCounterMethod = 
+        _counterType.GetMethod("ResetCounter")?.CreateDelegate<Action>()
+        ?? throw new InvalidOperationException("Could not find ResetCounter method.");
     
     internal static void Main(string[] _)
     {
@@ -67,9 +77,7 @@ public static class Program
         var testSuiteCandidates = types.Where(t => t.GetCustomAttribute<TestSuiteAttribute>() is not null).ToArray();
         if (testSuiteCandidates.Length != 1)
         {
-            throw new ContainerWorkerException(
-                $"Expected one TestSuite to find. Found {testSuiteCandidates.Length} classes."
-            );
+            throw new ContainerWorkerException($"Expected one TestSuite to find. Found {testSuiteCandidates.Length} classes.");
         }
         var testSuite = testSuiteCandidates[0];
 
@@ -107,27 +115,24 @@ public static class Program
             throw new ContainerWorkerException("Exception thrown in Arrange method", e.InnerException);
         }
 
+        long? complexity = null;
         try
         {
+            _resetCounterMethod();
             actMethod.Invoke(testCase, null);
-            Debug("Invoked Act");
+            complexity = _getCounterMethod();
+            Debug($"Invoked Act, complexity: {complexity}");
+        }
+        catch (ComplexityLimitExceededException e)
+        {
+            writeResult(new TestResult(false, null, "Too high complexity of solution."));
+            return;
         }
         catch (TargetInvocationException e)
         {
-            writeResult(new TestResult(
-                false, 
-                null, 
-                $"Unhandled exception in student code: {e.InnerException?.Message}"
-            ));
+            writeResult(new TestResult(false, null, $"Unhandled exception in student code: {e.InnerException?.Message}"));
             return;
         }
-
-        var complexity = -1L;
-        // TODO: assert time elapsed
-        // if (complexity > ???)
-        // {
-        //     writeResult(new TestResult(false, complexity, $"Too high complexity!\nExpected: {}\nActual: {complexity}"));
-        // }
 
         try
         {
