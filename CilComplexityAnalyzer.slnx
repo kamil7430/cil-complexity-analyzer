@@ -20,7 +20,6 @@
     <Project Path="tests/CilInjection.RuntimeProbe/CilInjection.RuntimeProbe.csproj" />
     <Project Path="tests/CilInjection.Tests/CilInjection.Tests.csproj" />
     <Project Path="tests/CilInjection.TestTargets/CilInjection.TestTargets.csproj" />
-    <Project Path="tests/NewTester/NewTester.csproj" />
     <Project Path="tests\CilComplexityAnalyzer.E2ETests\CilComplexityAnalyzer.E2ETests.csproj" />
   </Folder>
 </Solution>
