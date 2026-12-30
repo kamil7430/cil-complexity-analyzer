@@ -38,6 +38,7 @@ internal static class Executor
 
         Console.WriteLine($"[{internalTestSuite.Name}] Starting test container.");
         container.StartAsync(internalTestSuite.CancellationToken).Wait();
+        var containerExit = container.GetExitCodeAsync(internalTestSuite.CancellationToken);
 
         var globalTimeoutMs = internalTestSuite.TestCases.Value.Sum(t => t.Settings().TimeoutMs) + AdditionalTimeoutMs;
         var globalTimeout = DateTime.UtcNow + TimeSpan.FromMilliseconds(globalTimeoutMs);
@@ -64,6 +65,8 @@ internal static class Executor
                     yield break;
                 }
 
+                var containerExited = containerExit.IsCompletedSuccessfully;
+
                 try
                 {
                     Console.WriteLine($"[{internalTestSuite.Name}] Trying to fetch test {i} results.");
@@ -83,6 +86,17 @@ internal static class Executor
                     }
                         
                     Thread.Sleep(JsonFetchInterval);
+                }
+
+                //jezeli ktos zobil cos nielegalnego to jail konczy kontener to reszta testow pomijana 
+                if (containerExited && resultBytes is not { Length: > 0 })
+                {
+                    Console.WriteLine($"[{internalTestSuite.Name}] Test container stopped before test {i}.");
+                    for (int j = i; j < internalTestSuite.TestCases.Value.Length; j++)
+                    {
+                        yield return new TestResult(false, null, "Not run: test container stopped earlier.");
+                    }
+                    yield break;
                 }
             }
 

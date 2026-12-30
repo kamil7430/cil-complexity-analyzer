@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using CilComplexityAnalyzer.Contract;
 using CilComplexityAnalyzer.Contract.CaseAttributes;
 using CilComplexityAnalyzer.Contract.SuiteAttributes;
@@ -51,6 +52,27 @@ public partial class Lab01Evaluation : TestSuite
             IsTrue(1 < 1, "1 < 1");
             IsTrue(2 < 1, "2 < 1");
         }
+    }
+
+    // Nielegalny syscall: jail zabija workera z werdyktem SecurityViolation.
+    // Musi być ostatni, bo kolejne przypadki już by się nie wykonały.
+    [TestCase]
+    [InstructionCap(1_000_000)]
+    [TimeoutMs(30_000)]
+    [MemoryMb(512)]
+    public partial class Case3 : TestCase
+    {
+        [DllImport("libc")]
+        private static extern int kill(int pid, int signal);
+
+        public override void Arrange() { }
+
+        public override void Act()
+        {
+            new Student1Solution().CallSyscall(kill);
+        }
+
+        public override void Assert() { }
     }
 }
 
