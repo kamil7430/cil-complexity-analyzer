@@ -69,14 +69,7 @@ public sealed class AssemblyInstrumenter(CilInjectionManager manager)
                 using var module = ModuleDefinition.ReadModule(ms, readerParams);
 
                 _manager.Transform(module);
-
-                module.Architecture = TargetArchitecture.I386;
-                module.Attributes |= ModuleAttributes.ILOnly;
-                module.Attributes &= ~(ModuleAttributes.StrongNameSigned
-                                       | ModuleAttributes.ILLibrary
-                                       | ModuleAttributes.Required32Bit
-                                       | ModuleAttributes.Preferred32Bit);
-
+                
                 module.Write(tempPath);
             }
 

@@ -4,10 +4,14 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace CilComplexityAnalyzer.TestExecutor;
 
+/// <summary>
+/// Performs static analysis on student solutions and test suites using Roslyn syntax trees
+/// and semantic models to enforce allowed namespaces, types, members, and language features.
+/// </summary>
 internal static class StaticAnalyzer
 {
     /// <summary>
-    /// Lista dozwolonych w całości przestrzeni nazw.
+    /// Set of namespaces whose members are fully allowed.
     /// </summary>
     private static readonly HashSet<string> NamespaceWhitelist = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -19,7 +23,7 @@ internal static class StaticAnalyzer
     };
 
     /// <summary>
-    /// Zbiór typów spoza przestrzeni podanych w `NamespaceWhitelist`, na które chcemy pozwolić.
+    /// Set of explicitly allowed types outside of <see cref="NamespaceWhitelist"/>.
     /// </summary>
     private static readonly HashSet<string> TypesWhitelist = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -48,13 +52,16 @@ internal static class StaticAnalyzer
     };
     
     /// <summary>
-    /// Zbiór składowych, które są zabronione nawet wewnątrz dozwolonych typów.
+    /// Set of specific members that are forbidden even inside whitelisted types.
     /// </summary>
     private static readonly HashSet<string> ForbiddenMembers = new(StringComparer.Ordinal)
     {
         "System.Object.GetType",
     };
     
+    /// <summary>
+    /// Parses the student solution source code into a Roslyn syntax tree.
+    /// </summary>
     internal static InternalTestSuite AnalyzeStudentSolution(this InternalTestSuite internalTestSuite)
     {
         Console.WriteLine($"[{internalTestSuite.Name}] Beginning student solution static analysis.");
@@ -68,6 +75,9 @@ internal static class StaticAnalyzer
         return internalTestSuite;
     }
     
+    /// <summary>
+    /// Parses the test suite source code into a Roslyn syntax tree.
+    /// </summary>
     internal static InternalTestSuite AnalyzeTestSuite(this InternalTestSuite internalTestSuite)
     {
         Console.WriteLine($"[{internalTestSuite.Name}] Beginning test suite static analysis.");
@@ -81,6 +91,7 @@ internal static class StaticAnalyzer
         return internalTestSuite;
     }
     
+    // Format used to produce consistent fully-qualified CLR names (e.g., System.Nullable<T>) for whitelist lookup.
     private static readonly SymbolDisplayFormat FullClrNameFormat = new(
         globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Omitted,
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
@@ -88,12 +99,17 @@ internal static class StaticAnalyzer
         miscellaneousOptions: SymbolDisplayMiscellaneousOptions.None
     );
 
+    /// <summary>
+    /// Walks the syntax tree and semantic model to reject forbidden keywords (unsafe, pointers, async/await)
+    /// and any referenced symbols outside the allowed whitelists.
+    /// </summary>
     internal static void CheckUsings(CSharpCompilation compilation, SyntaxTree syntaxTree)
     {
         var errors = new List<string>();
         var semanticModel = compilation.GetSemanticModel(syntaxTree);
         var root = syntaxTree.GetRoot();
 
+        // Reject any use of the 'async' keyword across the entire file.
         if (root.DescendantTokens().Any(t => t.IsKind(SyntaxKind.AsyncKeyword)))
         {
             errors.Add($"Line {GetLine(root)}: 'async' keyword is forbidden.");
@@ -101,6 +117,7 @@ internal static class StaticAnalyzer
         
         foreach (var node in root.DescendantNodes())
         {
+            // Block unsafe constructs, pointers, and async/await syntax nodes.
             switch (node)
             {
                 case UnsafeStatementSyntax:
@@ -117,6 +134,7 @@ internal static class StaticAnalyzer
                     continue;
             }
 
+            // Validate the resolved symbol, its expression type, and any implicit conversion target type.
             var symbol = semanticModel.GetSymbolInfo(node).Symbol;
             if (symbol != null)
             {
@@ -143,8 +161,13 @@ internal static class StaticAnalyzer
         }
     }
 
+    /// <summary>
+    /// Recursively checks whether a symbol and its type arguments are permitted based on
+    /// forbidden members, type whitelists, and namespace whitelists.
+    /// </summary>
     internal static void CheckSymbol(ISymbol symbol, SyntaxNode node, IAssemblySymbol userAssembly, List<string> errors)
     {
+        // Always allow symbols defined within the student's own assembly.
         if (SymbolEqualityComparer.Default.Equals(symbol.ContainingAssembly, userAssembly))
             return;
         
@@ -164,6 +187,7 @@ internal static class StaticAnalyzer
         if (targetType == null)
             return;
         
+        // Recursively validate generic type arguments before checking the open generic definition.
         if (targetType is INamedTypeSymbol namedType)
         {
             foreach (var typeArg in namedType.TypeArguments)
@@ -194,6 +218,9 @@ internal static class StaticAnalyzer
         errors.Add($"Line {GetLine(node)}: Forbidden type or namespace '{fullTypeName}'.");
     }
     
+    /// <summary>
+    /// Returns the 1-based line number where the syntax node starts.
+    /// </summary>
     private static int GetLine(SyntaxNode node) =>
         node.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
 }
