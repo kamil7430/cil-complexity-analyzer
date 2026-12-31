@@ -101,7 +101,7 @@ internal static class Executor
                     Thread.Sleep(JsonFetchInterval);
                 }
 
-                //jezeli ktos zobil cos nielegalnego to jail konczy kontener to reszta testow pomijana 
+                // If some illegal syscall was used or the container simply broke, the test suite fails immediately.
                 if (containerExited && resultBytes is not { Length: > 0 })
                 {
                     Console.WriteLine($"[{internalTestSuite.Name}] Test container stopped before test {i}.");
@@ -118,23 +118,24 @@ internal static class Executor
     }
 
     /// <summary>
-    /// Loads the test suite assembly into the current process and streams results from <see cref="ContainerWorker.Program.Execute"/>.
+    /// Runs the compiled test suite locally, without any containers.
     /// </summary>
     private static IEnumerable<TestResult> ExecuteLocally(InternalTestSuite internalTestSuite)
     {
-        var assembly = Assembly.Load(internalTestSuite.TestSuiteAssemblyBytes!);
-        var results = new BlockingCollection<TestResult>(internalTestSuite.TestCases.Value.Length);
-
-        // Run worker execution on a background thread so results can be yielded as they arrive.
-        Task.Run(() =>
-        {
-            ContainerWorker.Program.Execute(assembly, results.Add);
-            results.CompleteAdding();
-        });
-
-        foreach (var result in results.GetConsumingEnumerable(internalTestSuite.CancellationToken))
-        {
-            yield return result;
-        }
+        throw new NotImplementedException();
+        // var assembly = Assembly.Load(internalTestSuite.TestSuiteAssemblyBytes!);
+        // var results = new BlockingCollection<TestResult>(internalTestSuite.TestCases.Value.Length);
+        //
+        // // Run worker execution on a background thread so results can be yielded as they arrive.
+        // Task.Run(() =>
+        // {
+        //     ContainerWorker.Program.Execute(assembly, results.Add);
+        //     results.CompleteAdding();
+        // });
+        //
+        // foreach (var result in results.GetConsumingEnumerable(internalTestSuite.CancellationToken))
+        // {
+        //     yield return result;
+        // }
     }
 }
