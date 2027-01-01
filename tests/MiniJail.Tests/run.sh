@@ -77,4 +77,8 @@ result 1.json "$(failure "TimeLimit — przekroczono limit czasu ściennego (500
 each ok 20000:256,0:256
 result 0.json "$(failure "program zakończył się bez zapisania wyniku")"
 result 1.json "$(failure "minijail: MINIJAIL_TESTS: oczekiwano dodatniej liczby całkowitej")"
+rm -f "$results"/* "$pwned" # test może pisać tylko do swojego N.json, a nie do całego katalogu wyników
+MINIJAIL_TESTS=20000:256 "$minijail" --results /tmp -- bin/evil_write/evil_write.dll > /dev/null
+mv /tmp/0.json "$results"
+result 0.json "$(failure "SecurityViolation — otwarcie pliku do zapisu: $pwned")"
 exit $failed

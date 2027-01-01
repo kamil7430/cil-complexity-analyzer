@@ -11,7 +11,7 @@ pub fn fail_if_missing(dir: &Path, test: usize, reason: &str) -> io::Result<()> 
     if is_missing(&path) { write(dir, &path, reason) } else { Ok(()) }
 }
 
-fn result_path(dir: &Path, test: usize) -> PathBuf {
+pub fn result_path(dir: &Path, test: usize) -> PathBuf {
     dir.join(format!("{test}.json"))
 }
 

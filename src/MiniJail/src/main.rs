@@ -33,7 +33,8 @@ const USAGE: &str = "Użycie: minijail [opcje] -- <program.dll | plik wykonywaln
   --trace          wypisuj każdy syscall na stderr
 
 Zmienna MINIJAIL_TESTS=MS:MB,MS:MB,… uruchamia program osobno dla każdego testu, z numerem testu
-jako ostatnim argumentem. MS to limit czasu CPU i ściennego, MB to limit pamięci tego testu.";
+jako ostatnim argumentem. MS to limit czasu CPU i ściennego, MB to limit pamięci tego testu.
+W katalogu --results program może wtedy pisać tylko do pliku swojego testu.";
 
 const TESTS: &str = "MINIJAIL_TESTS";
 const EXIT_JAIL_ERROR: u8 = 10;
@@ -46,6 +47,7 @@ struct Options {
     allow_read: Vec<PathBuf>,
     allow_write: Vec<PathBuf>,
     results: Option<PathBuf>,
+    test: Option<usize>,
     dotnet: Option<PathBuf>,
     trace: bool,
 }
@@ -97,6 +99,7 @@ fn run_tests(options: &mut Options, tests: &str) {
     let args = options.args.clone();
     for (test, limits) in tests.split(',').enumerate() {
         options.args = [&args[..], &[test.to_string().into()]].concat();
+        options.test = Some(test);
         let reason = match set_limits(&mut options.limits, limits).and_then(|()| execute(options)) {
             Ok(report) => {
                 print(&report);
@@ -133,6 +136,7 @@ fn parse(mut argv: impl Iterator<Item = OsString>) -> Result<Options, String> {
         allow_read: Vec::new(),
         allow_write: Vec::new(),
         results: None,
+        test: None,
         dotnet: None,
         trace: false,
     };
@@ -176,10 +180,14 @@ fn execute(options: &Options) -> Result<Report, String> {
     let mut readable = launch.readable.clone();
     readable.extend(canonicalize_all(&options.allow_read)?);
     let mut writable = canonicalize_all(&options.allow_write)?;
-    writable.extend(canonicalize_all(options.results.as_slice())?);
-    if let Some(file) = writable.iter().find(|p| !p.is_dir()) {
+    let results = canonicalize_all(options.results.as_slice())?;
+    if let Some(file) = writable.iter().chain(&results).find(|p| !p.is_dir()) {
         return Err(format!("{} nie jest katalogiem", file.display()));
     }
+    writable.extend(results.into_iter().map(|dir| match options.test {
+        Some(test) => results::result_path(&dir, test),
+        None => dir,
+    }));
     jail::run(&launch, &options.limits, &Policy::new(readable, writable), stdin, options.trace)
         .map_err(|e| format!("{}: {e}", launch.exe.display()))
 }
