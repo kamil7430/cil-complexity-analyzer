@@ -3,14 +3,27 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 pub fn fail_current(dir: &Path, reason: &str) -> io::Result<()> {
+    (0..).map(|test| result_path(dir, test)).find(is_missing).map_or(Ok(()), |path| write(dir, &path, reason))
+}
+
+pub fn fail_if_missing(dir: &Path, test: usize, reason: &str) -> io::Result<()> {
+    let path = result_path(dir, test);
+    if is_missing(&path) { write(dir, &path, reason) } else { Ok(()) }
+}
+
+fn result_path(dir: &Path, test: usize) -> PathBuf {
+    dir.join(format!("{test}.json"))
+}
+
+fn is_missing(path: &PathBuf) -> bool {
+    !fs::metadata(path).is_ok_and(|m| m.len() > 0)
+}
+
+fn write(dir: &Path, path: &Path, reason: &str) -> io::Result<()> {
     let json = format!(r#"{{"Success":false,"MeasuredComplexity":null,"Message":"{}"}}"#, escape(reason));
-    let is_missing = |path: &PathBuf| !fs::metadata(path).is_ok_and(|m| m.len() > 0);
-    if let Some(path) = (0..).map(|number| dir.join(format!("{number}.json"))).find(is_missing) {
-        let unfinished = dir.join("unfinished.tmp");
-        fs::write(&unfinished, json)?;
-        fs::rename(&unfinished, path)?;
-    }
-    Ok(())
+    let unfinished = dir.join("unfinished.tmp");
+    fs::write(&unfinished, json)?;
+    fs::rename(&unfinished, path)
 }
 
 fn escape(text: &str) -> String {

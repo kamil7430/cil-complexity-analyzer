@@ -39,8 +39,10 @@ internal static class Executor
         Console.WriteLine($"[{internalTestSuite.Name}] Beginning code execution.");
 
         Console.WriteLine($"[{internalTestSuite.Name}] Building test container.");
+        var limits = internalTestSuite.TestCases.Value.Select(t => t.Settings()).Select(s => $"{s.TimeoutMs}:{s.MemoryMb}");
         var container = new ContainerBuilder(DockerImage.Value)
             .WithCleanUp(true)
+            .WithEnvironment("MINIJAIL_TESTS", string.Join(",", limits))
             .WithResourceMapping(
                 resourceContent: internalTestSuite.TestSuiteAssemblyBytes,
                 target: FilePath.Of(Paths.TestSuiteDllPath)
@@ -101,7 +103,7 @@ internal static class Executor
                     Thread.Sleep(JsonFetchInterval);
                 }
 
-                // If some illegal syscall was used or the container simply broke, the test suite fails immediately.
+                // If the container simply broke, the remaining tests fail immediately.
                 if (containerExited && resultBytes is not { Length: > 0 })
                 {
                     Console.WriteLine($"[{internalTestSuite.Name}] Test container stopped before test {i}.");

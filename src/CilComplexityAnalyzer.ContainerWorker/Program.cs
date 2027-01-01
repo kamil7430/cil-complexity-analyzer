@@ -29,8 +29,11 @@ public static class Program
         _counterType.GetMethod("ResetCounter")?.CreateDelegate<Action>()
         ?? throw new InvalidOperationException("Could not find ResetCounter method.");
     
-    internal static void Main(string[] _)
+    internal static void Main(string[] args)
     {
+        // The jail starts a separate worker process for each test and passes its number.
+        _testNo = int.Parse(args[0]);
+
         // Handle missing assembly resolution by loading the Graphs dependency from the container path.
         AssemblyLoadContext.Default.Resolving +=
             (alc, an) => an.Name == "Graphs" ? alc.LoadFromAssemblyPath("/app/Graphs.dll") : null;
@@ -51,7 +54,7 @@ public static class Program
     }
 
     /// <summary>
-    /// Orchestrates loading the student solution, discovering tests, and running them in order.
+    /// Orchestrates loading the student solution, discovering tests, and running the requested one.
     /// </summary>
     public static void Execute(Assembly assembly, Action<TestResult> writeResult)
     {
@@ -75,10 +78,7 @@ public static class Program
         var testCasesSorted = ActivateAndSortTestCases(testCases);
         Debug("Activated and sorted test cases.");
 
-        foreach (var testCase in testCasesSorted)
-        {
-            PerformSingleTest(testCase, writeResult);
-        }
+        PerformSingleTest(testCasesSorted.ElementAt(_testNo), writeResult);
 
         Console.SetOut(_originalStdout);
     }
@@ -179,14 +179,13 @@ public static class Program
     }
     
     /// <summary>
-    /// Serializes the test result to a sequential JSON file and increments the test counter.
+    /// Serializes the test result to the JSON file of the executed test.
     /// </summary>
     private static void WriteResult(TestResult result)
     {
         using var file = File.Open(Paths.ResultsJsonPath(_testNo), FileMode.CreateNew);
         var json = JsonSerializer.SerializeToUtf8Bytes(result);
         file.Write(json);
-        _testNo++;
         Debug($"Wrote json: {Encoding.UTF8.GetString(json)}");
     }
         

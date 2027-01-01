@@ -45,6 +45,7 @@ fn environment(memory_mb: u64) -> Vec<(&'static str, OsString)> {
         ("DOTNET_GCHeapHardLimit", format!("{:x}", memory_mb << 20).into()),
         ("DOTNET_Thread_DefaultStackSize", "180000".into()),
         ("DOTNET_TieredPGO", "0".into()),
+        ("DOTNET_GCgen0size", "4000000".into()),
         ("HOME", "/".into()),
     ];
     const INVARIANT: &str = "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT";

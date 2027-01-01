@@ -60,4 +60,21 @@ expect evil_file    SecurityViolation "/etc/passwd" --results "$results"
 result 0.json gotowe
 result 1.json '{"Success":false,"MeasuredComplexity":null,"Message":"SecurityViolation — odczyt pliku spoza listy dozwolonych: /etc/passwd"}'
 [ "$(ls "$results" | wc -l)" -eq 2 ] || { echo "BŁĄD  results: za dużo plików"; ls "$results"; failed=1; }
+
+# MINIJAIL_TESTS: osobny proces i osobne limity dla każdego testu
+each() {
+    program=$1 tests=$2
+    rm -f "$results"/*
+    MINIJAIL_TESTS=$tests "$minijail" --stdin in.txt --results "$results" -- "bin/$program/$program.dll" > /dev/null
+}
+failure() { echo '{"Success":false,"MeasuredComplexity":null,"Message":"'"$1"'"}'; }
+each limit_memory 20000:128,20000:192
+result 0.json "$(failure "MemoryLimit — przekroczono limit pamięci (128 MB)")"
+result 1.json "$(failure "MemoryLimit — przekroczono limit pamięci (192 MB)")"
+each limit_wall 1000:256,500:256
+result 0.json "$(failure "TimeLimit — przekroczono limit czasu ściennego (1000 ms)")"
+result 1.json "$(failure "TimeLimit — przekroczono limit czasu ściennego (500 ms)")"
+each ok 20000:256,0:256
+result 0.json "$(failure "program zakończył się bez zapisania wyniku")"
+result 1.json "$(failure "minijail: MINIJAIL_TESTS: oczekiwano dodatniej liczby całkowitej")"
 exit $failed

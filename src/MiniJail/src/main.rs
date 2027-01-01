@@ -30,8 +30,12 @@ const USAGE: &str = "Użycie: minijail [opcje] -- <program.dll | plik wykonywaln
   --results D      katalog wyników 0.json, 1.json, …: program może w nim pisać, a gdy zginie,
                    jail dopisze powód jako wynik testu, w którym to się stało
   --dotnet P       ścieżka do dotnet (domyślnie DOTNET_ROOT, PATH, /usr/share/dotnet…)
-  --trace          wypisuj każdy syscall na stderr";
+  --trace          wypisuj każdy syscall na stderr
 
+Zmienna MINIJAIL_TESTS=MS:MB,MS:MB,… uruchamia program osobno dla każdego testu, z numerem testu
+jako ostatnim argumentem. MS to limit czasu CPU i ściennego, MB to limit pamięci tego testu.";
+
+const TESTS: &str = "MINIJAIL_TESTS";
 const EXIT_JAIL_ERROR: u8 = 10;
 
 struct Options {
@@ -47,13 +51,17 @@ struct Options {
 }
 
 fn main() -> ExitCode {
-    let options = match parse(env::args_os().skip(1)) {
+    let mut options = match parse(env::args_os().skip(1)) {
         Ok(options) => options,
         Err(message) => {
             eprintln!("{message}\n{USAGE}");
             return ExitCode::from(EXIT_JAIL_ERROR);
         }
     };
+    if let Some(tests) = env::var_os(TESTS) {
+        run_tests(&mut options, &tests.to_string_lossy());
+        return ExitCode::SUCCESS;
+    }
     let outcome = execute(&options);
     let failure = match &outcome {
         Ok(report) if report.verdict == Verdict::Ok => None,
@@ -83,6 +91,37 @@ fn main() -> ExitCode {
             ExitCode::from(EXIT_JAIL_ERROR)
         }
     }
+}
+
+fn run_tests(options: &mut Options, tests: &str) {
+    let args = options.args.clone();
+    for (test, limits) in tests.split(',').enumerate() {
+        options.args = [&args[..], &[test.to_string().into()]].concat();
+        let reason = match set_limits(&mut options.limits, limits).and_then(|()| execute(options)) {
+            Ok(report) => {
+                print(&report);
+                match report.verdict {
+                    Verdict::Ok => "program zakończył się bez zapisania wyniku".into(),
+                    _ => summary(&report),
+                }
+            }
+            Err(message) => format!("minijail: {message}"),
+        };
+        if let Some(dir) = &options.results
+            && let Err(e) = results::fail_if_missing(dir, test, &reason)
+        {
+            eprintln!("minijail: nie udało się zapisać wyniku w {}: {e}", dir.display());
+        }
+    }
+}
+
+fn set_limits(limits: &mut Limits, test: &str) -> Result<(), String> {
+    let (timeout, memory) = test.split_once(':').ok_or(format!("{TESTS}: oczekiwano MS:MB, jest {test}"))?;
+    let timeout_ms = number(TESTS, timeout.into())?;
+    limits.cpu_seconds = timeout_ms.div_ceil(1000);
+    limits.wall = Duration::from_millis(timeout_ms);
+    limits.memory_mb = number(TESTS, memory.into())?;
+    Ok(())
 }
 
 fn parse(mut argv: impl Iterator<Item = OsString>) -> Result<Options, String> {

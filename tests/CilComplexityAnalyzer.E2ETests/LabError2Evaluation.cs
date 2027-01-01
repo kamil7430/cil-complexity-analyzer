@@ -5,7 +5,7 @@ using CilComplexityAnalyzer.E2ETests.Submissions;
 
 namespace CilComplexityAnalyzer.E2ETests;
 
-// Case1 i Case2 mają przejść, Case3 zabija workera (RuntimeError), a Case4 i Case5 już się nie wykonają.
+// Case3 zabija swojego workera (RuntimeError), a pozostałe testy mają przejść, bo każdy działa w osobnym procesie.
 [TestSuite]
 [Containerized(true)]
 [StudentSolution(typeof(LabError2))]
